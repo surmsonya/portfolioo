@@ -25,15 +25,41 @@
       <p>книга-картинка с переплетением дизайна и иллюстраций. строгие геометрические формы служат как частью кораллового скелета, так и модулем инфографик.</p>
     </article>
 
-    <figure class="book-viewer" data-page-count="36" style="--page-ratio: 0.65389" aria-label="листалка книги">
-      <div class="book-viewer__pages">
-        <img class="book-viewer__page book-viewer__page--right"
-          src="../кораллы/001.webp"
-          srcset="../кораллы/001-s.webp 588w, ../кораллы/001.webp 1177w"
-          sizes="auto, 50vw" loading="lazy" decoding="async" draggable="false"
-          width="1177" height="1800" alt="обложка">
+    <div class="project-media">
+      <img class="project-media__cover" src="../кораллы/photos/cover.webp"
+        srcset="../кораллы/photos/cover-480.webp 480w, ../кораллы/photos/cover-900.webp 900w, ../кораллы/photos/cover.webp 1800w"
+        sizes="(max-width: 760px) 94vw, min(936px, calc(89vw - 396px))"
+        width="1800" height="1468" fetchpriority="high"
+        alt="фотография обложки книги «без кораллов не будет и людей»">
+
+      <figure class="book-viewer" data-page-count="36" style="--page-ratio: 0.65389" aria-label="листалка книги">
+        <div class="book-viewer__pages">
+          <img class="book-viewer__page book-viewer__page--right"
+            src="../кораллы/001.webp"
+            srcset="../кораллы/001-s.webp 588w, ../кораллы/001.webp 1177w"
+            sizes="auto, 50vw" loading="lazy" decoding="async" draggable="false"
+            width="1177" height="1800" alt="обложка">
+        </div>
+      </figure>
+
+      <div class="project-gallery">
+        <img src="../кораллы/photos/contents.webp"
+          srcset="../кораллы/photos/contents-480.webp 480w, ../кораллы/photos/contents-900.webp 900w, ../кораллы/photos/contents.webp 1800w"
+          sizes="auto, (max-width: 760px) 94vw, min(936px, calc(89vw - 396px))"
+          width="1800" height="1350" loading="lazy" decoding="async"
+          alt="разворот с навигацией по трём главам книги">
+        <img src="../кораллы/photos/prologue.webp"
+          srcset="../кораллы/photos/prologue-480.webp 480w, ../кораллы/photos/prologue-900.webp 900w, ../кораллы/photos/prologue.webp 1800w"
+          sizes="auto, (max-width: 760px) 94vw, min(936px, calc(89vw - 396px))"
+          width="1800" height="1350" loading="lazy" decoding="async"
+          alt="разворот с прологом, портретом кати кушнир и иллюстрациями медузы и кораллов">
+        <img src="../кораллы/photos/illustration-detail.webp"
+          srcset="../кораллы/photos/illustration-detail-480.webp 480w, ../кораллы/photos/illustration-detail-900.webp 900w, ../кораллы/photos/illustration-detail.webp 1800w"
+          sizes="auto, (max-width: 760px) 94vw, min(936px, calc(89vw - 396px))"
+          width="1800" height="1350" loading="lazy" decoding="async"
+          alt="фрагмент разворота с водолазом и цветными кораллами">
       </div>
-    </figure>
+    </div>
   </main>
 </body>
 </html>
