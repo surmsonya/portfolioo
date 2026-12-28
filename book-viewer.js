@@ -1,16 +1,38 @@
 const book = document.querySelector(".book-viewer");
 const spread = book.querySelector(".book-viewer__pages");
-const rightPage = spread.querySelector("img");
-const leftPage = rightPage.cloneNode();
-leftPage.classList.remove("book-viewer__page--right");
-leftPage.hidden = true;
-spread.prepend(leftPage);
-
+const cover = spread.querySelector("img");
 const totalPages = Number(book.dataset.pageCount);
-const originalSrc = rightPage.getAttribute("src");
-const originalSrcset = rightPage.getAttribute("srcset");
+const pageSrc = cover.getAttribute("src");
+const pageSrcset = cover.getAttribute("srcset");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const pageCache = new Map();
+const sliceCount = 28;
 let firstPage = 1;
-let swipeStart = null;
+let activeTurn = null;
+let gesture = null;
+
+const volume = document.createElement("div");
+volume.className = "book-viewer__volume";
+const left = document.createElement("div");
+left.className = "book-viewer__slot";
+const right = document.createElement("div");
+right.className = "book-viewer__slot book-viewer__slot--right";
+
+const leaf = document.createElement("div");
+leaf.className = "book-viewer__leaf";
+leaf.setAttribute("aria-hidden", "true");
+leaf.hidden = true;
+
+const slices = Array.from({ length: sliceCount }, () => {
+  const slice = document.createElement("div");
+  slice.className = "book-viewer__slice";
+  slice.innerHTML = '<div class="book-viewer__face"></div><div class="book-viewer__face book-viewer__face--back"></div>';
+  leaf.append(slice);
+  return slice;
+});
+
+volume.append(left, right, leaf);
+spread.append(volume);
 
 const controls = document.createElement("figcaption");
 controls.className = "book-viewer__controls";
@@ -25,66 +47,280 @@ book.tabIndex = 0;
 const [previous, next] = controls.querySelectorAll("button");
 const position = controls.querySelector("output");
 
-function showPage(image, number) {
-  image.hidden = number === null;
-  if (image.hidden) return;
+function pagesAt(start) {
+  if (start === 1) return [null, 1];
+  return [start, start + 1 <= totalPages ? start + 1 : null];
+}
 
-  const fileNumber = String(number).padStart(3, "0");
+function targetIn(direction) {
+  const step = firstPage === 1 || (firstPage === 2 && direction === -1) ? 1 : 2;
+  const target = firstPage + direction * step;
+  return target >= 1 && target <= totalPages ? target : null;
+}
+
+function pageAsset(number) {
+  if (number === null) return null;
+  if (pageCache.has(number)) return pageCache.get(number);
+
+  const image = number === 1 ? cover : new Image();
+  image.className = "book-viewer__page";
   image.alt = number === 1 ? "обложка" : `страница ${number}`;
-  image.srcset = originalSrcset.replaceAll("/001", `/${fileNumber}`);
-  image.src = originalSrc.replace("/001", `/${fileNumber}`);
+  image.draggable = false;
+  image.decoding = "async";
+  const fileNumber = String(number).padStart(3, "0");
+  if (spread.clientWidth) image.sizes = `${Math.ceil(spread.clientWidth / 2)}px`;
+  if (pageSrcset) image.srcset = pageSrcset.replaceAll("/001", `/${fileNumber}`);
+  image.src = pageSrc.replace("/001", `/${fileNumber}`);
+  image.loading = "eager";
+
+  const asset = { image, ready: image.decode().catch(() => {}) };
+  pageCache.set(number, asset);
+  return asset;
+}
+
+function showPage(slot, number) {
+  const page = pageAsset(number);
+  if (!page) slot.replaceChildren();
+  else if (slot.firstChild !== page.image) slot.replaceChildren(page.image);
+}
+
+function centerOffset(start) {
+  const [leftPage, rightPage] = pagesAt(start);
+  if (leftPage === null) return -25;
+  return rightPage === null ? 25 : 0;
 }
 
 function renderSpread() {
-  const lastPage = firstPage === 1 ? 1 : Math.min(firstPage + 1, totalPages);
-  showPage(leftPage, firstPage === 1 ? null : firstPage);
-  showPage(rightPage, firstPage !== 1 && firstPage === lastPage ? null : lastPage);
-
-  const range = firstPage === lastPage ? firstPage : `${firstPage}–${lastPage}`;
+  const [leftPage, rightPage] = pagesAt(firstPage);
+  showPage(left, leftPage);
+  showPage(right, rightPage);
+  volume.style.translate = `${centerOffset(firstPage)}% 0`;
+  const last = rightPage ?? leftPage;
+  const range = leftPage !== null && rightPage !== null ? `${leftPage}–${rightPage}` : last;
   position.textContent = `${range} / ${totalPages}`;
-  previous.setAttribute("aria-disabled", firstPage === 1);
-  next.setAttribute("aria-disabled", lastPage === totalPages);
+
+  const back = targetIn(-1);
+  const ahead = targetIn(1);
+  previous.setAttribute("aria-disabled", back === null);
+  next.setAttribute("aria-disabled", ahead === null);
+  left.classList.toggle("is-turnable", back !== null && leftPage !== null);
+  right.classList.toggle("is-turnable", ahead !== null && rightPage !== null);
+
+  // Decode neighboring spreads ahead of the gesture and release distant pages.
+  const nearby = [leftPage, rightPage];
+  for (const target of [back, ahead]) {
+    if (target !== null) nearby.push(...pagesAt(target));
+  }
+  for (const number of pageCache.keys()) {
+    if (!nearby.includes(number)) pageCache.delete(number);
+  }
+  nearby.forEach(pageAsset);
 }
 
-function turn(direction) {
-  const step = firstPage === 1 || (firstPage === 2 && direction === -1) ? 1 : 2;
-  const target = firstPage + direction * step;
-  if (target < 1 || target > totalPages) return;
+function paintTurn(turn) {
+  const { direction, progress, target } = turn;
+  const width = spread.clientWidth / 2;
+  const offset = centerOffset(firstPage);
+  volume.style.translate = `${offset + (centerOffset(target) - offset) * progress}% 0`;
+  leaf.style.setProperty("--leaf-width", `${width}px`);
+  if (progress === 0 || progress === 1) {
+    leaf.hidden = true;
+    return;
+  }
+  leaf.hidden = false;
 
-  firstPage = target;
+  // Lay narrow strips along an arc. Each strip has the scan from both sides of the leaf.
+  const curl = 1.9 * Math.sin(Math.PI * progress);
+  const rootAngle = Math.PI * progress - curl / 2;
+  const stripWidth = width / sliceCount;
+  slices.forEach((slice, index) => {
+    const distance = (index + 0.5) / sliceCount;
+    const angle = rootAngle + curl * distance;
+    const x = width * (Math.sin(angle) - Math.sin(rootAngle)) / curl;
+    const z = width * (Math.cos(rootAngle) - Math.cos(angle)) / curl;
+    slice.style.transform = `translate3d(${direction * x}px, 0, ${z}px) rotateY(${-direction * angle}rad) translateX(-50%)`;
+    slice.style.setProperty("--face-shade", 0.22 * Math.abs(Math.sin(angle)));
+    slice.style.width = `${stripWidth + 0.45}px`;
+  });
+}
+
+function beginTurn(direction) {
+  const target = targetIn(direction);
+  if (activeTurn || target === null) return null;
+
+  const turn = { direction, target, progress: 0, prepared: false };
+  activeTurn = turn;
+  if (reducedMotion.matches) {
+    turn.ready = Promise.resolve();
+    return turn;
+  }
+
+  const [oldLeft, oldRight] = pagesAt(firstPage);
+  const [newLeft, newRight] = pagesAt(target);
+  const forwards = direction === 1;
+  const front = pageAsset(forwards ? oldRight : oldLeft);
+  const back = pageAsset(forwards ? newLeft : newRight);
+  const underneath = pageAsset(forwards ? newRight : newLeft);
+  turn.ready = Promise.all([front?.ready, back?.ready, underneath?.ready]).then(() => {
+    if (activeTurn !== turn) return;
+
+    for (const [asset, property] of [[front, "--leaf-front"], [back, "--leaf-back"]]) {
+      const url = asset?.image.currentSrc;
+      leaf.style.setProperty(property, url ? `url("${url}")` : "none");
+    }
+
+    slices.forEach((slice, index) => {
+      const position = index * 100 / (sliceCount - 1);
+      slice.style.setProperty("--front-position", `${forwards ? position : 100 - position}%`);
+      slice.style.setProperty("--back-position", `${forwards ? 100 - position : position}%`);
+    });
+    turn.prepared = true;
+    showPage(forwards ? right : left, forwards ? newRight : newLeft);
+    paintTurn(turn);
+  });
+  return turn;
+}
+
+function completeTurn(turn, commit) {
+  if (commit) firstPage = turn.target;
+  activeTurn = null;
+  leaf.hidden = true;
   renderSpread();
 }
 
-previous.addEventListener("click", () => turn(-1));
-next.addEventListener("click", () => turn(1));
+async function settleTurn(turn, commit) {
+  if (!commit && !turn.prepared) {
+    completeTurn(turn, false);
+    return;
+  }
+
+  // Keep the starting page visible while textures for a fast click finish decoding.
+  if (!turn.progress) turn.progress = 0.001;
+  await turn.ready;
+  if (!turn.prepared || reducedMotion.matches) {
+    completeTurn(turn, commit);
+    return;
+  }
+
+  const start = turn.progress;
+  const end = commit ? 1 : 0;
+  const duration = Math.max(170, 660 * Math.abs(end - start));
+  const started = performance.now();
+
+  function frame(now) {
+    const time = Math.min(1, (now - started) / duration);
+    const easing = time * time * (3 - 2 * time);
+    turn.progress = start + (end - start) * easing;
+    if (time === 1) {
+      completeTurn(turn, commit);
+      return;
+    }
+    paintTurn(turn);
+    requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
+}
+
+function turnPage(direction) {
+  const turn = beginTurn(direction);
+  if (turn) settleTurn(turn, true);
+}
+
+previous.addEventListener("click", () => turnPage(-1));
+next.addEventListener("click", () => turnPage(1));
 
 book.addEventListener("keydown", event => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
 
   event.preventDefault();
-  turn(event.key === "ArrowLeft" ? -1 : 1);
+  turnPage(event.key === "ArrowLeft" ? -1 : 1);
 });
 
 spread.addEventListener("pointerdown", event => {
-  if (event.pointerType !== "touch") return;
-  swipeStart = event.isPrimary ? event : null;
+  if (!event.isPrimary || event.button !== 0 || activeTurn || gesture) return;
+  const slot = event.target.closest(".book-viewer__slot");
+  if (!slot?.firstChild) return;
+
+  gesture = {
+    id: event.pointerId,
+    x: event.clientX,
+    y: event.clientY,
+    side: slot === right ? 1 : -1,
+    moved: false,
+    turn: null,
+  };
+  spread.setPointerCapture(event.pointerId);
 });
 
-spread.addEventListener("pointercancel", () => {
-  swipeStart = null;
-});
+spread.addEventListener("pointermove", event => {
+  if (gesture?.id !== event.pointerId) return;
 
-spread.addEventListener("pointerup", event => {
-  if (!swipeStart || event.pointerId !== swipeStart.pointerId) return;
-
-  const horizontal = event.clientX - swipeStart.clientX;
-  const vertical = event.clientY - swipeStart.clientY;
-  swipeStart = null;
-
-  if (Math.abs(horizontal) > Math.max(40, Math.abs(vertical) * 1.5)) {
-    turn(horizontal < 0 ? 1 : -1);
+  const horizontal = gesture.x - event.clientX;
+  const vertical = event.clientY - gesture.y;
+  if (Math.hypot(horizontal, vertical) > 8) gesture.moved = true;
+  if (!gesture.turn && Math.abs(horizontal) > Math.max(8, Math.abs(vertical))) {
+    const direction = Math.sign(horizontal);
+    if (event.pointerType === "touch" || direction === gesture.side) {
+      gesture.turn = beginTurn(direction);
+    }
   }
+
+  const turn = gesture.turn;
+  if (!turn) return;
+  const distance = Math.min(1.98, Math.max(0.002, horizontal * turn.direction / (spread.clientWidth / 2)));
+  turn.progress = Math.acos(1 - distance) / Math.PI;
+  if (turn.prepared) paintTurn(turn);
 });
+
+function releasePointer(event) {
+  if (gesture?.id !== event.pointerId) return;
+  const { x, side, moved, turn } = gesture;
+  gesture = null;
+
+  if (turn) {
+    const distance = (x - event.clientX) * turn.direction;
+    settleTurn(turn, event.type === "pointerup" && distance > Math.min(75, spread.clientWidth * 0.13));
+  } else if (event.type === "pointerup" && !moved) {
+    turnPage(side);
+  }
+}
+
+spread.addEventListener("pointerup", releasePointer);
+spread.addEventListener("pointercancel", releasePointer);
+spread.addEventListener("lostpointercapture", releasePointer);
+spread.addEventListener("dragstart", event => event.preventDefault());
+
+let wheelDistance = 0;
+let wheelUsed = false;
+let wheelReset;
+spread.addEventListener("wheel", event => {
+  if (event.ctrlKey) return;
+  const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+  if (!horizontal && document.activeElement !== book) return;
+
+  const delta = horizontal ? event.deltaX : event.deltaY;
+  if (!delta || targetIn(Math.sign(delta)) === null) return;
+  event.preventDefault();
+  clearTimeout(wheelReset);
+  wheelReset = setTimeout(() => {
+    wheelDistance = 0;
+    wheelUsed = false;
+  }, 180);
+
+  if (wheelUsed || activeTurn || gesture) return;
+  wheelDistance += delta * (event.deltaMode === 1 ? 16 : 1);
+  if (Math.abs(wheelDistance) >= 24 || event.deltaMode === 2) {
+    wheelUsed = true;
+    turnPage(Math.sign(wheelDistance));
+  }
+}, { passive: false });
+
+new ResizeObserver(() => {
+  const size = `${Math.max(1, Math.ceil(spread.clientWidth / 2))}px`;
+  for (const { image } of pageCache.values()) image.sizes = size;
+  if (activeTurn?.prepared) paintTurn(activeTurn);
+}).observe(spread);
 
 renderSpread();

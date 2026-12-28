@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>глаголы несовершенного времени: паранойяна — соня сурм</title>
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../poster-viewer.css">
+  <script defer src="../poster-viewer.js"></script>
 </head>
 <body>
   <nav class="project-nav" aria-label="навигация по портфолио">
@@ -26,7 +28,23 @@
       <p>плакаты объединены методом складывания, колонцифрами и «колонтитулами», где поясняется, как быстрее всего прочесть стихотворение («повернуть», «развернуть» или просто продолжить чтение, если глагола нет).</p>
     </article>
 
-    <figure class="book-placeholder" role="img" aria-label="место для листалки"></figure>
+    <figure class="poster-viewer" aria-label="листалка плакатов Строчкова">
+      <div class="poster-stage" data-state="closed" tabindex="0" aria-label="плакат" aria-describedby="poster-hint">
+        <div class="poster-frame">
+          <div class="poster-sheet" aria-hidden="true"><div class="poster-rotor"></div></div>
+          <button type="button" class="poster-target" aria-label="перевернуть плакат"></button>
+        </div>
+        <p class="poster-ending" lang="en" hidden>work in progress</p>
+      </div>
+      <figcaption>
+        <p id="poster-hint" aria-live="polite"></p>
+        <div class="book-viewer__controls">
+          <button type="button" aria-label="предыдущий плакат">←</button>
+          <output aria-live="polite" aria-label="позиция в листалке"></output>
+          <button type="button" aria-label="следующий плакат">→</button>
+        </div>
+      </figcaption>
+    </figure>
   </main>
 </body>
 </html>
