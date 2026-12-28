@@ -257,8 +257,7 @@
   trigger.addEventListener("pointerleave", event => {
     if (event.pointerType === "mouse") layout.classList.remove("is-collage-hovered");
   });
-  trigger.addEventListener("click", event => {
-    if (event.detail > 0 && event.pointerType === "mouse") return;
+  trigger.addEventListener("click", () => {
     layout.classList.add("is-collage-activated");
     clearTimeout(detailsTimeout);
     detailsTimeout = setTimeout(() => layout.classList.remove("is-collage-activated"), runLength);
