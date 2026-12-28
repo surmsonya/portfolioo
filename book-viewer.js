@@ -10,6 +10,7 @@ const sliceCount = 28;
 let firstPage = 1;
 let activeTurn = null;
 let gesture = null;
+let overviewPages = null;
 
 const volume = document.createElement("div");
 volume.className = "book-viewer__volume";
@@ -114,9 +115,10 @@ function renderSpread() {
   left.classList.toggle("is-turnable", back !== null && leftPage !== null);
   right.classList.toggle("is-turnable", ahead !== null && rightPage !== null);
 
-  // Decode neighboring spreads ahead of the gesture and release distant pages.
+  // Keep the following spreads decoded while the current leaf is turning.
   const nearby = [leftPage, rightPage];
-  for (const target of [back, ahead]) {
+  const upcoming = overviewPages?.slice(0, 3) ?? [];
+  for (const target of [back, ahead, ...upcoming]) {
     if (target !== null) nearby.push(...pagesAt(target));
   }
   for (const number of pageCache.keys()) {
@@ -152,8 +154,7 @@ function paintTurn(turn) {
   });
 }
 
-function beginTurn(direction) {
-  const target = targetIn(direction);
+function beginTurn(direction, target = targetIn(direction)) {
   if (activeTurn || target === null) return null;
 
   const turn = { direction, target, progress: 0, prepared: false };
@@ -212,27 +213,98 @@ async function settleTurn(turn, commit) {
 
   const start = turn.progress;
   const end = commit ? 1 : 0;
-  const duration = Math.max(170, 660 * Math.abs(end - start));
+  const automatic = overviewPages !== null;
+  const duration = automatic ? 120 : Math.max(170, 660 * Math.abs(end - start));
   const started = performance.now();
 
-  function frame(now) {
-    const time = Math.min(1, (now - started) / duration);
-    const easing = time * time * (3 - 2 * time);
-    turn.progress = start + (end - start) * easing;
-    if (time === 1) {
-      completeTurn(turn, commit);
-      return;
+  await new Promise(resolve => {
+    function frame(now) {
+      const time = Math.min(1, (now - started) / duration);
+      const easing = automatic ? time : time * time * (3 - 2 * time);
+      turn.progress = start + (end - start) * easing;
+      if (time === 1) {
+        completeTurn(turn, commit);
+        resolve();
+        return;
+      }
+      paintTurn(turn);
+      requestAnimationFrame(frame);
     }
-    paintTurn(turn);
     requestAnimationFrame(frame);
-  }
-
-  requestAnimationFrame(frame);
+  });
 }
 
 function turnPage(direction) {
+  if (overviewPages) return;
   const turn = beginTurn(direction);
   if (turn) settleTurn(turn, true);
+}
+
+async function playOverviewSpreads(lastPage) {
+  while (firstPage !== lastPage) {
+    const target = overviewPages.shift();
+    await Promise.all(pagesAt(target).map(number => pageAsset(number)?.ready));
+    const turn = beginTurn(Math.sign(target - firstPage), target);
+    await settleTurn(turn, true);
+    if (reducedMotion.matches) await new Promise(resolve => setTimeout(resolve, 170));
+  }
+}
+
+async function flipOverviewBook(flipped) {
+  spread.classList.toggle("is-flipped", flipped);
+  if (reducedMotion.matches) return;
+
+  const from = flipped ? 0 : 180;
+  const frame = spread.parentElement;
+  frame.classList.add("is-rotating");
+  try {
+    await spread.animate(
+      { rotate: [`${from}deg`, `${from + 180}deg`] },
+      { duration: 480, easing: "ease-in-out" },
+    ).finished;
+  } finally {
+    frame.classList.remove("is-rotating");
+  }
+}
+
+async function runOverview(button) {
+  if (overviewPages || activeTurn || gesture) return;
+
+  const forwards = [];
+  const skipped = [];
+  for (let start = 2; start < totalPages; start += 2) {
+    if (start % 4 === 0 || start + 2 >= totalPages) forwards.push(start);
+    else skipped.push(start);
+  }
+
+  overviewPages = [...forwards, totalPages, forwards.at(-1), ...skipped.reverse(), 1];
+  button.setAttribute("aria-disabled", "true");
+  controls.inert = true;
+  position.setAttribute("aria-live", "off");
+  if (spread.getBoundingClientRect().bottom > window.innerHeight) {
+    spread.scrollIntoView({ block: "center", behavior: reducedMotion.matches ? "auto" : "smooth" });
+  }
+  try {
+    await pageAsset(1).ready;
+    firstPage = 1;
+    renderSpread();
+    await playOverviewSpreads(totalPages);
+    await flipOverviewBook(true);
+    await playOverviewSpreads(1);
+    await flipOverviewBook(false);
+  } finally {
+    spread.classList.remove("is-flipped");
+    controls.inert = false;
+    position.setAttribute("aria-live", "polite");
+    button.removeAttribute("aria-disabled");
+    overviewPages = null;
+  }
+}
+
+const overviewButton = book.querySelector(".book-viewer__overview");
+if (overviewButton) {
+  overviewButton.addEventListener("click", () => runOverview(overviewButton));
+  overviewButton.hidden = false;
 }
 
 previous.addEventListener("click", () => turnPage(-1));
@@ -240,7 +312,7 @@ next.addEventListener("click", () => turnPage(1));
 
 function previewPage(slot, button) {
   const page = slot.firstChild;
-  if (!activeTurn && page) imagePreview.open(page.src, page.alt, button);
+  if (!overviewPages && !activeTurn && page) imagePreview.open(page.src, page.alt, button);
 }
 
 previewLeft.addEventListener("click", () => previewPage(left, previewLeft));
@@ -255,7 +327,7 @@ book.addEventListener("keydown", event => {
 });
 
 spread.addEventListener("pointerdown", event => {
-  if (!event.isPrimary || event.button !== 0 || activeTurn || gesture) return;
+  if (!event.isPrimary || event.button !== 0 || overviewPages || activeTurn || gesture) return;
   const slot = event.target.closest(".book-viewer__slot");
   if (!slot?.firstChild) return;
 
@@ -312,7 +384,7 @@ let wheelDistance = 0;
 let wheelUsed = false;
 let wheelReset;
 spread.addEventListener("wheel", event => {
-  if (event.ctrlKey) return;
+  if (event.ctrlKey || overviewPages) return;
   const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
   if (!horizontal && document.activeElement !== book) return;
 

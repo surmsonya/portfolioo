@@ -294,15 +294,42 @@ a:focus-visible {
   margin-inline: auto;
 }
 
+.book-viewer:has(.book-viewer__overview[aria-disabled="true"]) {
+  overflow-x: clip;
+  overflow-clip-margin: 0.5rem;
+}
+
+.book-viewer__frame,
+.book-viewer__pages {
+  max-inline-size: calc(148svh * var(--page-ratio));
+  margin-inline: auto;
+}
+
+.book-viewer__frame.is-rotating {
+  overflow: clip;
+}
+
 .book-viewer__pages {
   position: relative;
   display: grid;
   grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
-  max-inline-size: calc(148svh * var(--page-ratio));
   aspect-ratio: calc(2 * var(--page-ratio));
-  margin-inline: auto;
   touch-action: pan-y pinch-zoom;
   user-select: none;
+}
+
+.book-viewer__pages.is-flipped {
+  rotate: 180deg;
+}
+
+.book-viewer__overview:not([hidden]) {
+  display: block;
+  margin: 0 auto 0.5lh;
+}
+
+.book-viewer__overview {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
 }
 
 .book-viewer__volume {
@@ -403,7 +430,8 @@ a:focus-visible {
   column-gap: 0.5em;
 }
 
-.book-viewer__controls button {
+.book-viewer__controls button,
+.book-viewer__overview {
   min-inline-size: 44px;
   min-block-size: 44px;
   border: 0;
@@ -414,7 +442,8 @@ a:focus-visible {
   cursor: pointer;
 }
 
-.book-viewer__controls button[aria-disabled="true"] {
+.book-viewer__controls button[aria-disabled="true"],
+.book-viewer__overview[aria-disabled="true"] {
   color: #aaa;
   cursor: default;
 }
@@ -434,7 +463,8 @@ a:focus-visible {
 }
 
 .book-viewer:focus-visible,
-.book-viewer__controls button:focus-visible {
+.book-viewer__controls button:focus-visible,
+.book-viewer__overview:focus-visible {
   outline: 1px solid var(--link-color);
   outline-offset: 3px;
 }
