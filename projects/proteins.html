@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>магия белков — соня сурм</title>
   <link rel="stylesheet" href="../style.css">
+  <script defer src="../book-viewer.js"></script>
 </head>
 <body>
   <nav class="project-nav" aria-label="навигация по портфолио">
@@ -25,7 +26,15 @@
       <p>думая о бюджете на печать, большинство страниц (кроме доп. части про нобелевских лауреатов) я сделала 1 краской, добавляла цвет за счёт наклеек.</p>
     </article>
 
-    <figure class="book-placeholder" role="img" aria-label="место для листалки"></figure>
+    <figure class="book-viewer" data-page-count="66" style="--page-ratio: 0.76923" aria-label="листалка книги">
+      <div class="book-viewer__pages">
+        <img class="book-viewer__page book-viewer__page--right"
+          src="../магия%20белков/001.webp"
+          srcset="../магия%20белков/001-s.webp 692w, ../магия%20белков/001.webp 1385w"
+          sizes="auto, 50vw" loading="lazy" decoding="async" draggable="false"
+          width="1385" height="1800" alt="обложка">
+      </div>
+    </figure>
   </main>
 </body>
 </html>
