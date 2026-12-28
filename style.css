@@ -111,15 +111,19 @@ a:focus-visible {
 }
 
 .project-nav {
+  /* Telegram on iOS can paint scrolled content above the web view. */
+  --nav-overhang: 200px;
   position: sticky;
-  inset-block-start: 0;
+  inset-block-start: calc(-1 * var(--nav-overhang));
   z-index: 1;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: baseline;
   column-gap: 1em;
-  margin-block-start: calc(-1 * var(--page-block-padding));
-  padding-block-start: var(--page-block-padding);
+  margin-block-start: calc(-1 * (var(--page-block-padding) + var(--nav-overhang)));
+  margin-inline: calc(-1 * var(--inset));
+  padding-block-start: calc(var(--page-block-padding) + var(--nav-overhang));
+  padding-inline: var(--inset);
   background: #fff;
 }
 
