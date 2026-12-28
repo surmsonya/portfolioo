@@ -7,6 +7,7 @@
   --inset: clamp(16px, 3.2vw, 48px);
   --page-block-padding: clamp(16px, 3.5vh, 32px);
   --section-gap: 2lh;
+  --project-content-gap: 0.5lh;
 }
 
 * {
@@ -61,7 +62,7 @@ a:focus-visible {
   min-block-size: 100svh;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: minmax(min-content, 1fr) auto minmax(min-content, 1fr);
+  grid-template-rows: auto minmax(0.5lh, 1fr) auto minmax(0.5lh, 1fr) minmax(33.98svh, max-content);
 }
 
 .home-intro,
@@ -77,11 +78,13 @@ a:focus-visible {
 }
 
 .home-contacts {
+  grid-row: 1;
   align-self: start;
   margin-block-start: 21.16svh;
 }
 
 .home-intro {
+  grid-row: 3;
   text-align: center;
 }
 
@@ -93,9 +96,9 @@ a:focus-visible {
 
 .project-list {
   grid-column: 2;
+  grid-row: 5;
   align-self: start;
   inline-size: min(483px, calc(100% - var(--inset)));
-  margin-block-start: max(0.5lh, calc(16.02svh - 1lh));
   line-height: 26px;
   text-wrap: pretty;
 }
@@ -140,12 +143,12 @@ a:focus-visible {
   max-inline-size: 44ch;
 }
 
-.description > * + * {
-  margin-block-start: 1lh;
+.description > header {
+  margin-block-end: var(--project-content-gap);
 }
 
-.description .status {
-  margin-block-start: 0;
+.description > p + p {
+  text-indent: 2em;
 }
 
 .description p a {
@@ -157,7 +160,7 @@ a:focus-visible {
 .project-media,
 .project-gallery {
   display: grid;
-  gap: var(--section-gap);
+  gap: var(--project-content-gap);
 }
 
 .project-media {
@@ -177,7 +180,7 @@ a:focus-visible {
   display: grid;
   grid-template-columns: repeat(var(--columns, 2), minmax(0, 1fr));
   align-items: start;
-  gap: clamp(4px, 1vw, 12px);
+  gap: var(--project-content-gap);
 }
 
 .project-gallery__row--three {
@@ -190,7 +193,7 @@ a:focus-visible {
 
 .project-gallery__group {
   display: grid;
-  gap: 0.5lh;
+  gap: var(--project-content-gap);
 }
 
 .project-gallery__group > figcaption {
@@ -470,8 +473,6 @@ a:focus-visible {
 
 @media (max-height: 430px) {
   .home-layout {
-    grid-template-rows: repeat(3, auto);
-    align-content: space-between;
     padding-block: 8px;
     line-height: 1.25;
   }
@@ -481,7 +482,6 @@ a:focus-visible {
   }
 
   .project-list {
-    margin-block-start: 0.5lh;
     line-height: inherit;
   }
 }
