@@ -140,6 +140,13 @@ const imagePreview = (() => {
   }
 
   for (const image of document.querySelectorAll(".project-media__cover, .project-gallery img")) {
+    function markLoaded() {
+      image.decode().then(() => image.classList.add("is-loaded")).catch(() => {});
+    }
+
+    image.addEventListener("load", markLoaded);
+    if (image.complete && image.naturalWidth) markLoaded();
+
     const button = document.createElement("button");
     button.type = "button";
     button.className = "image-preview-trigger";

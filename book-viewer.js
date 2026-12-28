@@ -78,7 +78,8 @@ function pageAsset(number) {
   image.src = pageSrc.replace("/001", `/${fileNumber}`);
   image.loading = "eager";
 
-  const asset = { image, ready: image.decode().catch(() => {}) };
+  const ready = image.decode().then(() => image.classList.add("is-loaded")).catch(() => {});
+  const asset = { image, ready };
   pageCache.set(number, asset);
   return asset;
 }
