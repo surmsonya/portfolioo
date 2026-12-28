@@ -5,31 +5,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>соня сурм</title>
   <link rel="stylesheet" href="style.css">
+  <script defer src="home-collage-media.js"></script>
+  <script defer src="home-collage.js"></script>
 </head>
 <body class="home">
   <main class="home-layout">
     <nav class="home-contacts" aria-label="контакты">
       <ul class="contacts">
-        <li><a href="https://t.me/surmsonya" aria-label="личный телеграм @surmsonya">тг</a></li>
+        <li>
+          <a href="https://t.me/surmsonya" aria-label="личный телеграм @surmsonya" data-collage-contact>тг<span class="home-collage-arrow home-collage-arrow--left" aria-hidden="true">→</span><span class="home-collage-arrow home-collage-arrow--above" aria-hidden="true">↓</span><span class="home-collage-arrow home-collage-arrow--below" aria-hidden="true">↑</span></a>
+        </li>
         <li><a href="https://t.me/dnevniksonisurm" aria-label="телеграм-канал @dnevniksonisurm">тгк</a></li>
-        <li><a href="https://www.instagram.com/radi.hrista/" aria-label="инстаграм @radi.hrista">инст</a></li>
+        <li class="home-instagram-contact">
+          <a class="home-instagram" href="https://www.instagram.com/radi.hrista/" aria-label="инстаграм @radi.hrista" aria-describedby="instagram-note">инст</a>
+          <span id="instagram-note" class="home-instagram-note" role="tooltip">Организация Meta, а также её продукты Instagram и Facebook признаны экстремистскими и запрещены на территории РФ</span>
+        </li>
       </ul>
     </nav>
 
     <header class="home-intro">
       <h1>привет! я соня сурм</h1>
-      <p class="underlined">хотите, я оформлю вашу книгу?</p>
+      <p><button class="underlined home-collage-trigger" type="button">хотите, я оформлю вашу книгу?</button></p>
+      <div class="home-intro-details">
+        <p>образование полиграф</p>
+        <p>работаю в щелочи</p>
+      </div>
     </header>
 
     <nav class="project-list" aria-label="проекты">
       <ul>
-        <li><a href="projects/grandfather.html">записки о дедушке</a></li>
-        <li><a href="projects/mulliner.html">муллинеровский взбодритель</a></li>
-        <li><a href="projects/proteins.html">магия белков</a></li>
-        <li><a href="projects/corals.html">без кораллов не будет и людей</a></li>
-        <li><a href="projects/strochkov.html">глаголы несовершенного времени: <span lang="en">wip</span></a></li>
+        <li><a href="projects/grandfather.html">записки о дедушке<span class="home-collage-arrow home-collage-arrow--left" aria-hidden="true">→</span></a></li>
+        <li><a href="projects/mulliner.html">муллинеровский взбодритель<span class="home-collage-arrow home-collage-arrow--left" aria-hidden="true">→</span></a></li>
+        <li><a href="projects/proteins.html">магия белков<span class="home-collage-arrow home-collage-arrow--left" aria-hidden="true">→</span></a></li>
+        <li><a href="projects/corals.html">без кораллов не будет и людей<span class="home-collage-arrow home-collage-arrow--left" aria-hidden="true">→</span></a></li>
+        <li><a href="projects/strochkov.html">глаголы несовершенного времени: <span lang="en">wip</span><span class="home-collage-arrow home-collage-arrow--left" aria-hidden="true">→</span></a></li>
       </ul>
     </nav>
   </main>
+  <canvas class="home-collage" aria-hidden="true" hidden></canvas>
 </body>
 </html>

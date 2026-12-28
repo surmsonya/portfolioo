@@ -83,15 +83,72 @@ a:focus-visible {
   margin-block-start: 21.16svh;
 }
 
+.home-instagram-contact {
+  position: relative;
+}
+
+.home-instagram-note {
+  position: absolute;
+  inset-block-start: calc(100% + 0.5lh);
+  inset-inline-start: 0;
+  z-index: 2;
+  inline-size: min(22rem, calc(50vw - var(--inset) - 1.25rem));
+  color: var(--link-color);
+  background: #fff;
+  text-align: start;
+  hyphens: auto;
+  overflow-wrap: break-word;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.home-instagram:is(:hover, :focus-visible) + .home-instagram-note {
+  visibility: visible;
+}
+
 .home-intro {
   grid-row: 3;
   text-align: center;
+}
+
+.home-intro-details {
+  margin-block-start: 0.5lh;
+  visibility: hidden;
+}
+
+.home-layout:is(.is-collage-hovered, .is-collage-activated) :is(.home-intro-details, .home-collage-arrow) {
+  visibility: visible;
 }
 
 .home-intro .underlined {
   text-decoration-thickness: from-font;
   text-underline-offset: auto;
   text-underline-position: from-font;
+}
+
+.home-collage-trigger {
+  border: 0;
+  padding: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  text-wrap: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.home-collage-trigger:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 3px;
+}
+
+.home-collage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .project-list {
@@ -101,6 +158,46 @@ a:focus-visible {
   inline-size: min(483px, calc(100% - var(--inset)));
   line-height: 26px;
   text-wrap: pretty;
+}
+
+.project-list a,
+[data-collage-contact] {
+  position: relative;
+}
+
+.home-collage-arrow {
+  position: absolute;
+  z-index: 2;
+  inline-size: 1em;
+  color: #171717;
+  font-size: clamp(0.78rem, 3.8vw, 1rem);
+  line-height: 1;
+  text-align: center;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.home-collage-arrow--left {
+  inset-block-end: 0.08em;
+  inset-inline-end: calc(100% + clamp(0.08rem, 0.55vw, 0.15rem));
+}
+
+[data-collage-contact] .home-collage-arrow {
+  font-size: 0.84rem;
+}
+
+.home-collage-arrow--above,
+.home-collage-arrow--below {
+  inset-inline-start: 50%;
+  translate: -50% 0;
+}
+
+.home-collage-arrow--above {
+  inset-block-end: calc(100% + 0.1rem);
+}
+
+.home-collage-arrow--below {
+  inset-block-start: calc(100% + 0.1rem);
 }
 
 .contacts {
@@ -588,6 +685,13 @@ a:focus-visible {
     inline-size: fit-content;
     max-inline-size: calc(100% - 2 * var(--inset));
     margin-inline: var(--inset);
+  }
+}
+
+@media (min-width: 880px) and (480px <= height <= 640px) {
+  .home-instagram-note {
+    inset-block-start: auto;
+    inset-block-end: calc(100% + 0.25lh);
   }
 }
 
