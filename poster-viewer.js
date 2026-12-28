@@ -8,10 +8,17 @@ const ending = viewer.querySelector(".poster-ending");
 const hint = viewer.querySelector("#poster-hint");
 const position = viewer.querySelector("output");
 const [previous, next] = viewer.querySelectorAll(".book-viewer__controls button");
+const previewButton = viewer.querySelector(".poster-preview");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 const workInProgress = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1273 1800"><rect width="100%" height="100%" fill="white"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="Times New Roman, serif" font-size="54">work in progress</text></svg>';
 const sources = [[1, null], [3, 4], [5, 6], [7, 8]];
+
+function posterSource(number) {
+  if (!number) return `data:image/svg+xml,${encodeURIComponent(workInProgress)}`;
+  const path = `../строчков/web/${String(number).padStart(3, "0")}.webp`;
+  return new URL(path, document.baseURI).href;
+}
 
 // 0 = folded, 1 = flipped, 2 = top third, 3 = whole sheet.
 let progress = 0;
@@ -76,6 +83,8 @@ function setState(value) {
   const atEnd = state === "end";
   frame.hidden = atEnd;
   ending.hidden = !atEnd;
+  previewButton.hidden = atEnd;
+  previewButton.disabled = state === "moving";
   target.hidden = !["closed", "flipped", "spread"].includes(state);
   const action = {
     closed: "перевернуть плакат",
@@ -85,7 +94,7 @@ function setState(value) {
   if (action) target.setAttribute("aria-label", action);
   if (state !== "moving") {
     hint.textContent = action ? `нажми, чтобы ${action}` :
-      state === "open" ? "потяни, чтобы повернуть · коснись, чтобы свернуть" : "";
+      state === "open" ? "потяни, чтобы повернуть · коснись, чтобы увеличить" : "";
   }
 }
 
@@ -100,13 +109,9 @@ function displayPoster(index) {
     setState("end");
     return;
   }
-  const image = number => {
-    const path = `../строчков/web/${String(number).padStart(3, "0")}.webp`;
-    return `url("${new URL(path, document.baseURI).href}")`;
-  };
   const [front, back] = sources[index];
-  sheet.style.setProperty("--front", image(front));
-  sheet.style.setProperty("--back", back ? image(back) : `url("data:image/svg+xml,${encodeURIComponent(workInProgress)}")`);
+  sheet.style.setProperty("--front", `url("${posterSource(front)}")`);
+  sheet.style.setProperty("--back", `url("${posterSource(back)}")`);
   progress = yaw = pitch = 0;
   draw();
   setState("closed");
@@ -181,6 +186,12 @@ function navigate(direction) {
 previous.addEventListener("click", () => navigate(-1));
 next.addEventListener("click", () => navigate(1));
 target.addEventListener("click", unfold);
+previewButton.addEventListener("click", () => {
+  const reverse = state === "flipped" || (state === "open" && Math.cos(yaw * Math.PI / 180) < 0);
+  const number = sources[destination][reverse ? 1 : 0];
+  const alt = `плакат ${destination + 1}, ${reverse ? "оборот" : "лицевая сторона"}`;
+  imagePreview.open(posterSource(number), alt, previewButton);
+});
 
 stage.addEventListener("pointerdown", event => {
   if (state !== "open" || !event.isPrimary || event.button !== 0) return;
@@ -206,7 +217,9 @@ stage.addEventListener("lostpointercapture", event => {
 document.addEventListener("pointerdown", () => { suppressClick = false; }, true);
 document.addEventListener("click", event => {
   if (state !== "open" || event.target.closest("a, button")) return;
-  if (!suppressClick) fold();
+  if (suppressClick) return;
+  if (stage.contains(event.target)) previewButton.click();
+  else fold();
 });
 
 viewer.addEventListener("keydown", event => {

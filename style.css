@@ -188,6 +188,89 @@ a:focus-visible {
   --columns: 4;
 }
 
+.project-gallery__group {
+  display: grid;
+  gap: 0.5lh;
+}
+
+.project-gallery__group > figcaption {
+  scroll-margin-block-start: calc(var(--page-block-padding) + 2lh);
+}
+
+.project-gallery__row--comics {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+
+.image-preview-trigger {
+  display: block;
+  min-inline-size: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.image-preview-trigger:focus-visible {
+  outline: 1px solid var(--link-color);
+  outline-offset: 3px;
+}
+
+:root:has(.image-preview[open]) {
+  overflow: hidden;
+}
+
+.image-preview {
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  border: 0;
+  padding: clamp(8px, 2vw, 24px);
+  background: transparent;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: none;
+}
+
+.image-preview[open] {
+  display: grid;
+}
+
+.image-preview::backdrop {
+  background: rgb(0 0 0 / 88%);
+}
+
+.image-preview img {
+  inline-size: 100%;
+  block-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+  object-fit: contain;
+}
+
+.image-preview button {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-out;
+}
+
+.image-preview.is-zoomed button {
+  cursor: grab;
+}
+
+.image-preview.is-zoomed button:active {
+  cursor: grabbing;
+}
+
+.image-preview button:focus-visible {
+  outline: 1px solid white;
+  outline-offset: -4px;
+}
+
 .book-placeholder {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -331,6 +414,20 @@ a:focus-visible {
 .book-viewer__controls button[aria-disabled="true"] {
   color: #aaa;
   cursor: default;
+}
+
+.book-viewer__previews {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 0.75em;
+}
+
+.book-viewer__previews button {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  cursor: zoom-in;
 }
 
 .book-viewer:focus-visible,

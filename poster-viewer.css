@@ -121,3 +121,15 @@
 
 .poster-viewer .book-viewer__controls { margin-top: 0; }
 .poster-viewer button:disabled { color: #aaa; cursor: default; }
+
+.poster-preview {
+  min-block-size: 44px;
+  border: 0;
+  padding: 0 0.5em;
+  background: none;
+  color: var(--link-color);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  cursor: zoom-in;
+}

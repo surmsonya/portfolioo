@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>записки о дедушке — соня сурм</title>
   <link rel="stylesheet" href="../style.css">
+  <script defer src="../image-preview.js"></script>
   <script defer src="../book-viewer.js"></script>
 </head>
 <body>
@@ -23,18 +24,85 @@
 
       <p>так вышло, что весной 2025 года мой дедушка и я жили вместе 3 месяца. этот период занимает большое место в моём сердце.</p>
       <p>перед вами комикс на 36 полос о деменции.</p>
-      <p>ему предшествует серия забавных комиксов-одностраничек (<a href="https://t.me/dnevniksonisurm/152">вот</a>, <a href="https://t.me/dnevniksonisurm/113">вот</a>, <a href="https://t.me/dnevniksonisurm/92">вот</a> и <a href="https://t.me/dnevniksonisurm/247">вот</a>), а в длинной форме хотелось поговорить с читателем более честно о личном опыте.</p>
+      <p>ему предшествует серия забавных комиксов-одностраничек
+        (<a href="#comics-2025-09-18" aria-label="вот, комиксы от 18 сентября">вот</a>,
+        <a href="#comics-2025-09-26" aria-label="вот, комиксы от 26 сентября">вот</a>,
+        <a href="#comics-2025-10-10" aria-label="вот, комиксы от 10 октября">вот</a>
+        и <a href="#comics-2025-12-09" aria-label="вот, комикс от 9 декабря">вот</a>),
+        а в длинной форме хотелось поговорить с читателем более честно о личном опыте.</p>
     </article>
 
-    <figure class="book-viewer" data-page-count="36" style="--page-ratio: 0.705" aria-label="листалка книги">
-      <div class="book-viewer__pages">
-        <img class="book-viewer__page book-viewer__page--right"
-          src="../записки%20о%20дедушке/001.webp"
-          srcset="../записки%20о%20дедушке/001-s.webp 634w, ../записки%20о%20дедушке/001.webp 1269w"
-          sizes="auto, 50vw" loading="lazy" decoding="async" draggable="false"
-          width="1269" height="1800" alt="обложка">
+    <div class="project-media">
+      <img class="project-media__cover" src="../записки%20о%20дедушке/photos/book-cover.jpeg"
+        width="1280" height="925" alt="обложка комикса «записки о дедушке» с нарисованным портретом дедушки">
+
+      <figure class="book-viewer" data-page-count="36" style="--page-ratio: 0.705" aria-label="листалка книги">
+        <div class="book-viewer__pages">
+          <img class="book-viewer__page book-viewer__page--right"
+            src="../записки%20о%20дедушке/001.webp"
+            srcset="../записки%20о%20дедушке/001-s.webp 634w, ../записки%20о%20дедушке/001.webp 1269w"
+            sizes="auto, 50vw" loading="lazy" decoding="async" draggable="false"
+            width="1269" height="1800" alt="обложка">
+        </div>
+      </figure>
+
+      <div class="project-gallery">
+        <img src="../записки%20о%20дедушке/photos/spread-1213.webp" width="2200" height="1650"
+          loading="lazy" decoding="async" alt="разворот с комиксом о распорядке дня дедушки">
+        <img src="../записки%20о%20дедушке/photos/spread-1211.webp" width="2200" height="1650"
+          loading="lazy" decoding="async" alt="разворот с изображением окна и рукописной записью от 7 апреля">
+        <img src="../записки%20о%20дедушке/photos/spread-1210.webp" width="2200" height="1650"
+          loading="lazy" decoding="async" alt="разворот с повторяющимися строками рукописного разговора">
+
+        <figure class="project-gallery__group">
+          <figcaption id="comics-2025-09-18">18.09.2025 рисую мини истории про нас с дедушкой!</figcaption>
+          <div class="project-gallery__row project-gallery__row--comics">
+            <img src="../записки%20о%20дедушке/photos/18.09-1.webp" width="1240" height="1754"
+              loading="lazy" decoding="async" alt="мини-история из трёх кадров с Соней и дедушкой на кухне">
+            <img src="../записки%20о%20дедушке/photos/18.09-2.webp" width="1240" height="1754"
+              loading="lazy" decoding="async" alt="мини-история с репликой Сони и портретом дедушки в клетчатой рубашке">
+            <img src="../записки%20о%20дедушке/photos/18.09-3.webp" width="1240" height="1754"
+              loading="lazy" decoding="async" alt="мини-история с надписью «10 лет спустя» между двумя кадрами">
+            <img src="../записки%20о%20дедушке/photos/18.09-4.webp" width="1240" height="1754"
+              loading="lazy" decoding="async" alt="мини-история с видом на город и кондитерским мешком">
+            <img src="../записки%20о%20дедушке/photos/18.09-5.webp" width="1240" height="1754"
+              loading="lazy" decoding="async" alt="мини-история, которая начинается с разговора на диване">
+          </div>
+        </figure>
+
+        <figure class="project-gallery__group">
+          <figcaption id="comics-2025-09-26">26.09.2025 факты об Олеге Митрофановиче, о которых невозможно молчать: он является целевой аудиторией<br>
+            1. всех товаров со скидкой<br>
+            2. драгон фруктов</figcaption>
+          <div class="project-gallery__row project-gallery__row--comics">
+            <img src="../записки%20о%20дедушке/photos/26.09-1.jpeg" width="904" height="1280"
+              loading="lazy" decoding="async" alt="комикс о дедушке в магазине">
+            <img src="../записки%20о%20дедушке/photos/26.09-2.jpeg" width="904" height="1280"
+              loading="lazy" decoding="async" alt="рисунок дедушки с покупкой и репликой">
+          </div>
+        </figure>
+
+        <figure class="project-gallery__group">
+          <figcaption id="comics-2025-10-10">10.10.2025 дедушка с бабушкой научили меня тому, что лучшая помощь — эмпатия</figcaption>
+          <div class="project-gallery__row project-gallery__row--comics">
+            <img src="../записки%20о%20дедушке/photos/10.10-1.jpeg" width="904" height="1280"
+              loading="lazy" decoding="async" alt="первая страница комикса про эмпатию">
+            <img src="../записки%20о%20дедушке/photos/10.10-2.jpeg" width="904" height="1280"
+              loading="lazy" decoding="async" alt="вторая страница комикса про эмпатию">
+          </div>
+        </figure>
+
+        <figure class="project-gallery__group">
+          <figcaption id="comics-2025-12-09">09.12.2025 топ слов, которые не выговаривает Олег Митрофанович:<br>
+            ① кампучиньо<br>
+            ② курасон</figcaption>
+          <div class="project-gallery__row project-gallery__row--comics">
+            <img src="../записки%20о%20дедушке/photos/09.12-1.jpeg" width="904" height="1280"
+              loading="lazy" decoding="async" alt="комикс про кампучиньо и курасон">
+          </div>
+        </figure>
       </div>
-    </figure>
+    </div>
   </main>
 </body>
 </html>

@@ -40,11 +40,15 @@ controls.innerHTML = `
   <button type="button" aria-label="предыдущий разворот">←</button>
   <output aria-live="polite" aria-atomic="true"></output>
   <button type="button" aria-label="следующий разворот">→</button>
+  <div class="book-viewer__previews">
+    <button type="button" aria-haspopup="dialog">увеличить левую</button>
+    <button type="button" aria-haspopup="dialog">увеличить правую</button>
+  </div>
 `;
 book.append(controls);
 book.tabIndex = 0;
 
-const [previous, next] = controls.querySelectorAll("button");
+const [previous, next, previewLeft, previewRight] = controls.querySelectorAll("button");
 const position = controls.querySelector("output");
 
 function pagesAt(start) {
@@ -103,6 +107,10 @@ function renderSpread() {
   const ahead = targetIn(1);
   previous.setAttribute("aria-disabled", back === null);
   next.setAttribute("aria-disabled", ahead === null);
+  previewLeft.hidden = leftPage === null;
+  previewRight.hidden = rightPage === null;
+  previewLeft.textContent = rightPage === null ? "увеличить" : "увеличить левую";
+  previewRight.textContent = leftPage === null ? "увеличить" : "увеличить правую";
   left.classList.toggle("is-turnable", back !== null && leftPage !== null);
   right.classList.toggle("is-turnable", ahead !== null && rightPage !== null);
 
@@ -229,6 +237,14 @@ function turnPage(direction) {
 
 previous.addEventListener("click", () => turnPage(-1));
 next.addEventListener("click", () => turnPage(1));
+
+function previewPage(slot, button) {
+  const page = slot.firstChild;
+  if (!activeTurn && page) imagePreview.open(page.src, page.alt, button);
+}
+
+previewLeft.addEventListener("click", () => previewPage(left, previewLeft));
+previewRight.addEventListener("click", () => previewPage(right, previewRight));
 
 book.addEventListener("keydown", event => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
