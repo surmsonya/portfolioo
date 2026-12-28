@@ -6,6 +6,7 @@
   <title>магия белков — соня сурм</title>
   <link rel="stylesheet" href="../style.css">
   <script defer src="../image-preview.js"></script>
+  <script defer src="../book-stickers.js"></script>
   <script defer src="../book-viewer.js"></script>
 </head>
 <body>
@@ -30,7 +31,11 @@
       <img class="project-media__cover" src="../магия%20белков/behance-001.webp"
         width="1400" height="1000" alt="обложка книги «магия белков» рядом с разворотами и зелёной поп-ап-конструкцией">
 
-      <figure class="book-viewer" data-page-count="66" style="--page-ratio: 0.76923" aria-label="листалка книги">
+      <figure class="book-viewer" data-page-count="62" data-grayscale-pages="6-43"
+        style="--page-ratio: 0.76923" aria-label="листалка книги">
+        <button class="book-stickers__toggle" type="button" aria-controls="protein-sticker-sheet" aria-expanded="false" hidden>
+          достать наклейки
+        </button>
         <div class="book-viewer__pages">
           <img class="book-viewer__page book-viewer__page--right"
             src="../магия%20белков/001.webp"
@@ -39,6 +44,45 @@
             width="1385" height="1800" alt="обложка">
         </div>
       </figure>
+
+      <div class="book-stickers__sheet" id="protein-sticker-sheet" role="group" aria-label="лист с наклейками" hidden>
+        <img class="book-sticker" draggable="false" decoding="async" alt="молекулярный узор"
+          src="../магия%20белков/stickers/protein-cluster.webp" style="--x:11.90%; --y:23.80%; --width:21.25%">
+        <img class="book-sticker" draggable="false" decoding="async" alt="микрофотография"
+          src="../магия%20белков/stickers/green-micrograph.webp" style="--x:7.70%; --y:85.45%; --width:10.46%">
+        <img class="book-sticker" draggable="false" decoding="async" alt="зелёная чашка"
+          src="../магия%20белков/stickers/cup.webp" style="--x:43.27%; --y:16.81%; --width:27.12%">
+        <img class="book-sticker" draggable="false" decoding="async" alt="зелёный портрет в медальоне"
+          src="../магия%20белков/stickers/green-medallion.webp" style="--x:67.45%; --y:18.66%; --width:19.21%">
+        <img class="book-sticker" draggable="false" decoding="async" alt="кристаллы" data-page-width="0.2505"
+          src="../магия%20белков/stickers/crystals.webp" style="--x:39.2%; --y:84%; --width:12.525%">
+        <img class="book-sticker" draggable="false" decoding="async" alt="нобелевская медаль"
+          src="../магия%20белков/stickers/nobel-medal.webp" style="--x:86%; --y:43.65%; --width:10.08%">
+        <img class="book-sticker" draggable="false" decoding="async" alt="лабораторный поднос"
+          src="../магия%20белков/stickers/laboratory-tray.webp" style="--x:36.21%; --y:33.35%; --width:19.83%">
+        <img class="book-sticker" draggable="false" decoding="async" alt="зелёная молекула"
+          src="../магия%20белков/stickers/molecular-model.webp" style="--x:20.80%; --y:51.35%; --width:12.79%">
+        <img class="book-sticker" draggable="false" decoding="async" alt="ленточная модель белка"
+          src="../магия%20белков/stickers/protein-ribbon.webp" style="--x:65.10%; --y:43.67%; --width:25.17%">
+        <img class="book-sticker" draggable="false" decoding="async" alt="чёрно-белый портрет в медальоне"
+          src="../магия%20белков/stickers/portrait-medallion.webp" style="--x:88%; --y:18.78%; --width:19.38%">
+        <img class="book-sticker" draggable="false" decoding="async" alt="иллюстрация с воротником"
+          src="../магия%20белков/stickers/collar.webp" style="--x:42.34%; --y:50.47%; --width:23.33%">
+        <img class="book-sticker" draggable="false" decoding="async" alt="схема клетки"
+          src="../магия%20белков/stickers/cell-cross-section.webp" style="--x:59.70%; --y:62.20%; --width:13.88%">
+        <img class="book-sticker" draggable="false" decoding="async" alt="портрет в зелёном овале"
+          src="../магия%20белков/stickers/green-profile.webp" style="--x:47.20%; --y:66%; --width:7.96%">
+        <img class="book-sticker" draggable="false" decoding="async" alt="схема рибосомы"
+          src="../магия%20белков/stickers/ribosome.webp" style="--x:8.07%; --y:62.44%; --width:11.71%">
+        <img class="book-sticker" draggable="false" decoding="async" alt="четыре структуры белка"
+          src="../магия%20белков/stickers/protein-structure.webp" style="--x:83.56%; --y:61.10%; --width:28.88%">
+        <img class="book-sticker" draggable="false" decoding="async" alt="портрет учёного"
+          src="../магия%20белков/stickers/scientist.webp" style="--x:24.50%; --y:83.44%; --width:16.38%">
+        <img class="book-sticker" draggable="false" decoding="async" alt="учёный в профиль"
+          src="../магия%20белков/stickers/scientist-profile.webp" style="--x:52.15%; --y:85.98%; --width:11.71%">
+        <img class="book-sticker" draggable="false" decoding="async" alt="зелёная наклейка «магия белков» с QR-кодом"
+          src="../магия%20белков/stickers/project-card.webp" style="--x:81%; --y:84.23%; --width:34%">
+      </div>
 
       <div class="project-gallery">
         <figure class="project-gallery__group">

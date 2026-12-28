@@ -332,12 +332,18 @@ a:focus-visible {
   rotate: 180deg;
 }
 
-.book-viewer__overview:not([hidden]) {
+.book-viewer__pages:has(.book-viewer__slot--right:empty):has(.book-viewer__leaf[hidden]) {
+  overflow-x: clip;
+}
+
+.book-viewer__overview:not([hidden]),
+.book-stickers__toggle:not([hidden]) {
   display: block;
   margin: 0 auto 0.5lh;
 }
 
-.book-viewer__overview {
+.book-viewer__overview,
+.book-stickers__toggle {
   text-decoration: underline;
   text-underline-offset: 0.16em;
 }
@@ -411,16 +417,28 @@ a:focus-visible {
 }
 
 .book-viewer__face {
+  --page-texture: var(--leaf-front);
+  --texture-position: var(--front-position);
+  --texture-filter: var(--leaf-front-filter, none);
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
-  background: var(--leaf-front) var(--front-position) center / var(--leaf-width) 100% no-repeat #fff;
+  overflow: clip;
 }
 
 .book-viewer__face--back {
+  --page-texture: var(--leaf-back);
+  --texture-position: var(--back-position);
+  --texture-filter: var(--leaf-back-filter, none);
   transform: rotateY(180deg);
-  background-image: var(--leaf-back);
-  background-position: var(--back-position) center;
+}
+
+.book-viewer__face::before {
+  position: absolute;
+  inset: 0;
+  filter: var(--texture-filter);
+  background: var(--page-texture) var(--texture-position) center / var(--leaf-width) 100% no-repeat #fff;
+  content: "";
 }
 
 .book-viewer__face::after {
@@ -441,7 +459,8 @@ a:focus-visible {
 }
 
 .book-viewer__controls button,
-.book-viewer__overview {
+.book-viewer__overview,
+.book-stickers__toggle {
   min-inline-size: 44px;
   min-block-size: 44px;
   border: 0;
@@ -474,9 +493,70 @@ a:focus-visible {
 
 .book-viewer:focus-visible,
 .book-viewer__controls button:focus-visible,
-.book-viewer__overview:focus-visible {
+.book-viewer__overview:focus-visible,
+.book-stickers__toggle:focus-visible {
   outline: 1px solid var(--link-color);
   outline-offset: 3px;
+}
+
+.book-stickers__sheet {
+  position: relative;
+  aspect-ratio: 1218.9 / 870.236;
+  background: #fff;
+}
+
+.book-sticker {
+  display: block;
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--width);
+  height: auto;
+  translate: -50% -50%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.book-stickers__site {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.book-stickers__site .book-sticker {
+  --site-width: min(var(--width), 90vw);
+  width: var(--site-width);
+  left: clamp(calc(var(--site-width) / 2), var(--x), calc(100% - var(--site-width) / 2));
+  pointer-events: auto;
+}
+
+.book-sticker--dragging {
+  position: fixed;
+  z-index: 3;
+}
+
+.is-dragging-sticker .book-sticker,
+.book-stickers__turn {
+  pointer-events: none;
+}
+
+:root.is-dragging-sticker {
+  cursor: grabbing;
+}
+
+.book-stickers__turn {
+  position: absolute;
+  inset: 0 auto 0 var(--texture-position);
+  width: var(--leaf-width);
+  translate: calc(-1 * var(--texture-position)) 0;
+}
+
+.book-viewer:not(.has-visible-stickers) .book-stickers__turn {
+  display: none;
 }
 
 @media (width > 760px) {

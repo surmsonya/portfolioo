@@ -130,9 +130,10 @@ const imagePreview = (() => {
     if (dialog.open) draw();
   }).observe(dialog);
 
-  function open(src, alt, trigger) {
+  function open(src, alt, trigger, filter = "") {
     if (dialog.open) return;
     preview.alt = alt;
+    preview.style.filter = filter;
     preview.src = src;
     trigger.focus({ preventScroll: true });
     dialog.showModal();

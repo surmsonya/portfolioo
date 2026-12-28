@@ -2,6 +2,7 @@ const book = document.querySelector(".book-viewer");
 const spread = book.querySelector(".book-viewer__pages");
 const cover = spread.querySelector("img");
 const totalPages = Number(book.dataset.pageCount);
+const [grayscaleFrom, grayscaleTo] = (book.dataset.grayscalePages ?? "").split("-").map(Number);
 const pageSrc = cover.getAttribute("src");
 const pageSrcset = cover.getAttribute("srcset");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -34,6 +35,7 @@ const slices = Array.from({ length: sliceCount }, () => {
 
 volume.append(left, right, leaf);
 spread.append(volume);
+const stickers = window.createBookStickers?.(book, leaf);
 
 const controls = document.createElement("figcaption");
 controls.className = "book-viewer__controls";
@@ -69,6 +71,7 @@ function pageAsset(number) {
 
   const image = number === 1 ? cover : new Image();
   image.className = "book-viewer__page";
+  if (number >= grayscaleFrom && number <= grayscaleTo) image.style.filter = "grayscale(1)";
   image.alt = number === 1 ? "обложка" : `страница ${number}`;
   image.draggable = false;
   image.decoding = "async";
@@ -88,6 +91,7 @@ function showPage(slot, number) {
   const page = pageAsset(number);
   if (!page) slot.replaceChildren();
   else if (slot.firstChild !== page.image) slot.replaceChildren(page.image);
+  stickers?.showPage(slot, number);
 }
 
 function centerOffset(start) {
@@ -168,8 +172,10 @@ function beginTurn(direction, target = targetIn(direction)) {
   const [oldLeft, oldRight] = pagesAt(firstPage);
   const [newLeft, newRight] = pagesAt(target);
   const forwards = direction === 1;
-  const front = pageAsset(forwards ? oldRight : oldLeft);
-  const back = pageAsset(forwards ? newLeft : newRight);
+  const frontNumber = forwards ? oldRight : oldLeft;
+  const backNumber = forwards ? newLeft : newRight;
+  const front = pageAsset(frontNumber);
+  const back = pageAsset(backNumber);
   const underneath = pageAsset(forwards ? newRight : newLeft);
   turn.ready = Promise.all([front?.ready, back?.ready, underneath?.ready]).then(() => {
     if (activeTurn !== turn) return;
@@ -177,6 +183,7 @@ function beginTurn(direction, target = targetIn(direction)) {
     for (const [asset, property] of [[front, "--leaf-front"], [back, "--leaf-back"]]) {
       const url = asset?.image.currentSrc;
       leaf.style.setProperty(property, url ? `url("${url}")` : "none");
+      leaf.style.setProperty(`${property}-filter`, asset?.image.style.filter || "none");
     }
 
     slices.forEach((slice, index) => {
@@ -185,6 +192,7 @@ function beginTurn(direction, target = targetIn(direction)) {
       slice.style.setProperty("--back-position", `${forwards ? 100 - position : position}%`);
     });
     turn.prepared = true;
+    stickers?.prepareTurn(frontNumber, backNumber);
     showPage(forwards ? right : left, forwards ? newRight : newLeft);
     paintTurn(turn);
   });
@@ -313,7 +321,7 @@ next.addEventListener("click", () => turnPage(1));
 
 function previewPage(slot, button) {
   const page = slot.firstChild;
-  if (!overviewPages && !activeTurn && page) imagePreview.open(page.src, page.alt, button);
+  if (!overviewPages && !activeTurn && page) imagePreview.open(page.src, page.alt, button, page.style.filter);
 }
 
 previewLeft.addEventListener("click", () => previewPage(left, previewLeft));
