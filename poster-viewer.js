@@ -1,6 +1,7 @@
 const viewer = document.querySelector(".poster-viewer");
 const stage = viewer.querySelector(".poster-stage");
 const frame = viewer.querySelector(".poster-frame");
+const stack = viewer.querySelector(".poster-stack");
 const sheet = viewer.querySelector(".poster-sheet");
 const rotor = viewer.querySelector(".poster-rotor");
 const target = viewer.querySelector(".poster-target");
@@ -11,12 +12,11 @@ const [previous, next] = viewer.querySelectorAll(".book-viewer__controls button"
 const previewButton = viewer.querySelector(".poster-preview");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-const workInProgress = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1273 1800"><rect width="100%" height="100%" fill="white"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="Times New Roman, serif" font-size="54">work in progress</text></svg>';
-const sources = [[1, null], [3, 4], [5, 6], [7, 8]];
+const sources = [[1, 2], [3, 4], [5, 6], [7, 8]];
 
-function posterSource(number) {
-  if (!number) return `data:image/svg+xml,${encodeURIComponent(workInProgress)}`;
-  const path = `../строчков/web/${String(number).padStart(3, "0")}.webp`;
+function posterSource(number, detail = false) {
+  const directory = detail ? "web/detail" : "web";
+  const path = `../строчков/${directory}/${String(number).padStart(3, "0")}.webp`;
   return new URL(path, document.baseURI).href;
 }
 
@@ -27,10 +27,15 @@ let animationFrame = 0;
 let closing = false;
 let yaw = 0;
 let pitch = 0;
+let stackProgress = 0;
 let spreadScale = 1;
 let state = "closed";
 let gesture = null;
 let suppressClick = false;
+
+function isUnfolded() {
+  return state === "open" || state === "turned";
+}
 
 function layer(name, parent) {
   const element = document.createElement("div");
@@ -63,7 +68,7 @@ function draw() {
   const scale = 1.7 + (spreadScale - 1.7) * widthOpen + (1 - spreadScale) * heightOpen;
   const centerX = 25 + 25 * widthOpen;
   const centerY = (1 + 2 * heightOpen) * 100 / 6;
-  sheet.style.transform = `scale(${scale}) translate(${-centerX}%, ${-centerY}%)`;
+  sheet.style.transform = `translateX(${-stackProgress * 72}%) scale(${scale}) translate(${-centerX}%, ${-centerY}%)`;
   rotor.style.transformOrigin = `${centerX}% ${centerY}%`;
   rotor.style.transform = `rotateX(${pitch}deg) rotateY(${yaw - 180 * (flip - widthOpen)}deg)`;
 
@@ -85,16 +90,20 @@ function setState(value) {
   ending.hidden = !atEnd;
   previewButton.hidden = atEnd;
   previewButton.disabled = state === "moving";
-  target.hidden = !["closed", "flipped", "spread"].includes(state);
   const action = {
     closed: "перевернуть плакат",
     flipped: "раскрыть на треть",
-    spread: "раскрыть полностью"
+    spread: "раскрыть полностью",
+    open: "повернуть на 360°",
+    turned: "сложить плакат и перейти к следующему"
   }[state];
-  if (action) target.setAttribute("aria-label", action);
-  if (state !== "moving") {
-    hint.textContent = action ? `нажми, чтобы ${action}` :
-      state === "open" ? "потяни, чтобы повернуть · коснись, чтобы увеличить" : "";
+  target.hidden = !action;
+  if (action) {
+    target.setAttribute("aria-label", action);
+    const instruction = `нажми, чтобы ${action}`;
+    hint.textContent = state === "open" ? `${instruction} · потяни, чтобы повернуть вручную` : instruction;
+  } else if (atEnd) {
+    hint.textContent = "";
   }
 }
 
@@ -136,34 +145,83 @@ function animate(duration, update, finish) {
   animationFrame = requestAnimationFrame(tick);
 }
 
-function moveTo(step, finish) {
+function moveTo(step, finish, stepDuration = 560) {
   const start = progress;
   setState("moving");
-  animate(Math.abs(step - start) * 560, t => {
+  animate(Math.abs(step - start) * stepDuration, t => {
     progress = start + (step - start) * t;
   }, finish);
 }
 
-function unfold() {
+function activatePoster() {
   if (target.hidden) return;
   stage.focus({ preventScroll: true });
-  const step = progress + 1;
-  moveTo(step, () => setState(["closed", "flipped", "spread", "open"][step]));
+  if (state === "open") {
+    const startYaw = yaw;
+    setState("moving");
+    animate(1080, t => { yaw = startYaw + 360 * t; }, () => {
+      yaw = startYaw;
+      setState("turned");
+    });
+  } else if (state === "turned") {
+    navigate(1, true);
+  } else {
+    const step = progress + 1;
+    moveTo(step, () => setState(["closed", "flipped", "spread", "open"][step]));
+  }
 }
 
-function fold() {
+function fold(putInStack = false) {
   if (closing || state === "end") return;
   closing = true;
   gesture = null;
   setState("moving");
+
+  const nextPoster = putInStack && !reduceMotion.matches ? sources[destination] : null;
+  let cover;
+  let coverReady;
+  if (nextPoster) {
+    cover = new Image();
+    cover.src = posterSource(nextPoster[0]);
+    coverReady = cover.decode().then(() => true, () => false);
+  }
+
+  function showDestination() {
+    stack.hidden = true;
+    stack.classList.remove("is-on-top");
+    stackProgress = 0;
+    closing = false;
+    displayPoster(destination);
+  }
+
+  function moveStack(amount) {
+    stackProgress = amount;
+    stack.style.setProperty("--stack-offset", `${amount * 14}%`);
+  }
+
+  async function slideUnderNext() {
+    if (!coverReady || !await coverReady || sources[destination] !== nextPoster) {
+      showDestination();
+      return;
+    }
+    stack.style.setProperty("--front", `url("${cover.src}")`);
+    stack.hidden = false;
+    animate(320, moveStack, () => {
+      // The folded covers clear each other before the next sheet comes to the top.
+      stack.classList.add("is-on-top");
+      animate(380, t => moveStack(1 - t), showDestination);
+    });
+  }
+
   function closeSheet() {
     moveTo(0, () => {
-      // Paint the folded sheet before exchanging its artwork.
-      requestAnimationFrame(() => {
-        closing = false;
-        displayPoster(destination);
-      });
-    });
+      if (putInStack) {
+        slideUnderNext();
+      } else {
+        // Paint the folded sheet before exchanging its artwork.
+        requestAnimationFrame(showDestination);
+      }
+    }, putInStack ? 320 : 560);
   }
   const startYaw = ((yaw % 360 + 540) % 360) - 180;
   const startPitch = pitch;
@@ -175,32 +233,33 @@ function fold() {
   } else closeSheet();
 }
 
-function navigate(direction) {
+function navigate(direction, putInStack = false) {
   destination = Math.max(0, Math.min(sources.length, destination + direction));
   previous.disabled = destination === 0;
   next.disabled = destination === sources.length;
   if (state === "closed" || state === "end") displayPoster(destination);
-  else fold();
+  else fold(putInStack);
 }
 
 previous.addEventListener("click", () => navigate(-1));
 next.addEventListener("click", () => navigate(1));
-target.addEventListener("click", unfold);
+target.addEventListener("click", event => {
+  if (!suppressClick || event.detail === 0) activatePoster();
+});
 previewButton.addEventListener("click", () => {
-  const reverse = state === "flipped" || (state === "open" && Math.cos(yaw * Math.PI / 180) < 0);
+  const reverse = state === "flipped" || (isUnfolded() && Math.cos(yaw * Math.PI / 180) < 0);
   const number = sources[destination][reverse ? 1 : 0];
   const alt = `плакат ${destination + 1}, ${reverse ? "оборот" : "лицевая сторона"}`;
-  imagePreview.open(posterSource(number), alt, previewButton);
+  imagePreview.open(posterSource(number, true), alt, previewButton);
 });
 
-stage.addEventListener("pointerdown", event => {
-  if (state !== "open" || !event.isPrimary || event.button !== 0) return;
+target.addEventListener("pointerdown", event => {
+  if (!isUnfolded() || !event.isPrimary || event.button !== 0) return;
   gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, yaw, pitch };
-  suppressClick = false;
-  stage.setPointerCapture(event.pointerId);
+  target.setPointerCapture(event.pointerId);
 });
 
-stage.addEventListener("pointermove", event => {
+target.addEventListener("pointermove", event => {
   if (!gesture || event.pointerId !== gesture.id) return;
   const dx = event.clientX - gesture.x;
   const dy = event.clientY - gesture.y;
@@ -211,15 +270,12 @@ stage.addEventListener("pointermove", event => {
   draw();
 });
 
-stage.addEventListener("lostpointercapture", event => {
+target.addEventListener("lostpointercapture", event => {
   if (gesture?.id === event.pointerId) gesture = null;
 });
 document.addEventListener("pointerdown", () => { suppressClick = false; }, true);
 document.addEventListener("click", event => {
-  if (state !== "open" || event.target.closest("a, button")) return;
-  if (suppressClick) return;
-  if (stage.contains(event.target)) previewButton.click();
-  else fold();
+  if (isUnfolded() && !suppressClick && !event.target.closest("a, button, .poster-stage")) fold();
 });
 
 viewer.addEventListener("keydown", event => {
@@ -228,12 +284,11 @@ viewer.addEventListener("keydown", event => {
     fold();
   } else if (event.target === stage && (event.key === "Enter" || event.key === " ")) {
     event.preventDefault();
-    if (state === "open") fold();
-    else unfold();
+    if (!event.repeat) activatePoster();
   } else if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
     event.preventDefault();
     const direction = event.key === "ArrowRight" ? 1 : -1;
-    if (state === "open" && event.target === stage && event.shiftKey) {
+    if (isUnfolded() && event.target === stage && event.shiftKey) {
       yaw += 30 * direction;
       draw();
     } else {

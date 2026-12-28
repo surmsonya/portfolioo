@@ -17,11 +17,21 @@
   -webkit-user-select: none;
 }
 
-.poster-frame {
+.poster-frame, .poster-stack {
+  grid-area: 1 / 1;
   position: relative;
   height: 94%;
   aspect-ratio: 1273 / 1800;
 }
+
+.poster-frame { z-index: 1; }
+
+.poster-stack {
+  pointer-events: none;
+  transform: translateX(var(--stack-offset, 0%));
+}
+
+.poster-stack.is-on-top { z-index: 2; }
 
 .poster-frame, .poster-sheet, .poster-rotor, .poster-column, .poster-panel {
   transform-style: preserve-3d;
@@ -87,6 +97,14 @@
   background-position: var(--reverse-column) var(--row);
 }
 
+.poster-stack__face {
+  inset: 50% auto auto 50%;
+  width: 85%;
+  height: 56.666667%;
+  transform: translate(-50%, -50%);
+  background-position: left top;
+}
+
 .poster-target {
   position: absolute;
   top: 50%;
@@ -105,11 +123,15 @@
   height: calc(33.333333% * var(--spread-scale));
 }
 
-.poster-stage[data-state="open"] {
+[data-state="open"] .poster-target,
+[data-state="turned"] .poster-target {
+  width: 100%;
+  height: 100%;
   cursor: grab;
   touch-action: none;
 }
-.poster-stage[data-state="open"]:active { cursor: grabbing; }
+[data-state="open"] .poster-target:active,
+[data-state="turned"] .poster-target:active { cursor: grabbing; }
 .poster-stage:focus-visible, .poster-target:focus-visible { outline: 1px dotted var(--link-color); }
 .poster-viewer [hidden] { display: none; }
 
