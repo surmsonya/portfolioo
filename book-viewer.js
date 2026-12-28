@@ -5,6 +5,7 @@ const totalPages = Number(book.dataset.pageCount);
 const [grayscaleFrom, grayscaleTo] = (book.dataset.grayscalePages ?? "").split("-").map(Number);
 const pageSrc = cover.getAttribute("src");
 const pageSrcset = cover.getAttribute("srcset");
+const tapOnly = book.hasAttribute("data-tap-only");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const pageCache = new Map();
 const sliceCount = 28;
@@ -357,7 +358,7 @@ spread.addEventListener("pointermove", event => {
   const horizontal = gesture.x - event.clientX;
   const vertical = event.clientY - gesture.y;
   if (Math.hypot(horizontal, vertical) > 8) gesture.moved = true;
-  if (!gesture.turn && Math.abs(horizontal) > Math.max(8, Math.abs(vertical))) {
+  if (!tapOnly && !gesture.turn && Math.abs(horizontal) > Math.max(8, Math.abs(vertical))) {
     const direction = Math.sign(horizontal);
     if (event.pointerType === "touch" || direction === gesture.side) {
       gesture.turn = beginTurn(direction);
@@ -389,30 +390,32 @@ spread.addEventListener("pointercancel", releasePointer);
 spread.addEventListener("lostpointercapture", releasePointer);
 spread.addEventListener("dragstart", event => event.preventDefault());
 
-let wheelDistance = 0;
-let wheelUsed = false;
-let wheelReset;
-spread.addEventListener("wheel", event => {
-  if (event.ctrlKey || overviewPages) return;
-  const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
-  if (!horizontal && document.activeElement !== book) return;
+if (!tapOnly) {
+  let wheelDistance = 0;
+  let wheelUsed = false;
+  let wheelReset;
+  spread.addEventListener("wheel", event => {
+    if (event.ctrlKey || overviewPages) return;
+    const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+    if (!horizontal && document.activeElement !== book) return;
 
-  const delta = horizontal ? event.deltaX : event.deltaY;
-  if (!delta || targetIn(Math.sign(delta)) === null) return;
-  event.preventDefault();
-  clearTimeout(wheelReset);
-  wheelReset = setTimeout(() => {
-    wheelDistance = 0;
-    wheelUsed = false;
-  }, 180);
+    const delta = horizontal ? event.deltaX : event.deltaY;
+    if (!delta || targetIn(Math.sign(delta)) === null) return;
+    event.preventDefault();
+    clearTimeout(wheelReset);
+    wheelReset = setTimeout(() => {
+      wheelDistance = 0;
+      wheelUsed = false;
+    }, 180);
 
-  if (wheelUsed || activeTurn || gesture) return;
-  wheelDistance += delta * (event.deltaMode === 1 ? 16 : 1);
-  if (Math.abs(wheelDistance) >= 24 || event.deltaMode === 2) {
-    wheelUsed = true;
-    turnPage(Math.sign(wheelDistance));
-  }
-}, { passive: false });
+    if (wheelUsed || activeTurn || gesture) return;
+    wheelDistance += delta * (event.deltaMode === 1 ? 16 : 1);
+    if (Math.abs(wheelDistance) >= 24 || event.deltaMode === 2) {
+      wheelUsed = true;
+      turnPage(Math.sign(wheelDistance));
+    }
+  }, { passive: false });
+}
 
 new ResizeObserver(() => {
   const size = `${Math.max(1, Math.ceil(spread.clientWidth / 2))}px`;

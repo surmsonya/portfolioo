@@ -258,6 +258,18 @@ a:focus-visible {
   text-underline-offset: 0.16em;
 }
 
+.coral-pattern[hidden] {
+  display: none;
+}
+
+.coral-pattern:not([hidden]) {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 .project-media,
 .project-gallery {
   display: grid;
@@ -469,6 +481,10 @@ a:focus-visible {
   cursor: grabbing;
 }
 
+.book-viewer[data-tap-only] .book-viewer__slot.is-turnable {
+  cursor: pointer;
+}
+
 .book-viewer__page {
   display: block;
   grid-row: 1;
@@ -631,6 +647,10 @@ a:focus-visible {
   pointer-events: auto;
 }
 
+.book-stickers__site .book-sticker--fixed {
+  position: fixed;
+}
+
 .book-sticker--dragging {
   position: fixed;
   z-index: 3;
@@ -663,6 +683,20 @@ a:focus-visible {
     inset-block-start: var(--description-top);
     max-block-size: calc(100dvh - var(--description-top) - var(--page-block-padding));
     overflow-y: auto;
+  }
+
+  .project-layout > .description:has(> .coral-pattern:not([hidden])) {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    inline-size: calc(100% + var(--inset));
+    max-inline-size: none;
+    block-size: calc(100dvh - var(--description-top));
+    max-block-size: none;
+    margin-inline-start: calc(-1 * var(--inset));
+  }
+
+  .description:has(> .coral-pattern:not([hidden])) > :is(header, p) {
+    margin-inline-start: var(--inset);
   }
 }
 

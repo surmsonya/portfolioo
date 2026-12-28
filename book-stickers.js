@@ -1,6 +1,8 @@
 function createBookStickers(book, leaf) {
   const toggle = book.querySelector(".book-stickers__toggle");
   const sheet = document.getElementById(toggle.getAttribute("aria-controls"));
+  const description = book.closest(".project-layout").querySelector(".description");
+  const hasSideDescription = matchMedia("(width > 760px)");
   const stickers = new Map([...sheet.querySelectorAll(".book-sticker")].map(image => [
     image, { image, home: image.style.cssText, placement: null },
   ]));
@@ -30,13 +32,15 @@ function createBookStickers(book, leaf) {
     const { image, home, placement } = sticker;
     if (drag?.sticker === sticker) return;
     image.classList.remove("book-sticker--dragging");
+    image.classList.toggle("book-sticker--fixed", placement?.fixed === true);
 
     if (!placement) {
       image.style.cssText = home;
       if (image.parentNode !== sheet) sheet.append(image);
     } else if (placement.page === null) {
-      const { x, y, width } = placement;
-      positionSticker(image, `${x * 100}%`, `${y}px`, `${width}px`);
+      const { x, y, width, fixed } = placement;
+      const left = fixed ? `calc(var(--inset) + ${x}px)` : `${x * 100}%`;
+      positionSticker(image, left, `${y}px`, `${width}px`);
       if (image.parentNode !== siteLayer) siteLayer.append(image);
     } else {
       const slot = visible ? pageSlots.get(placement.page) : null;
@@ -125,10 +129,16 @@ function createBookStickers(book, leaf) {
     }
 
     const viewportWidth = root.clientWidth;
+    const { left, right } = description.getBoundingClientRect();
+    const fixed = hasSideDescription.matches && x <= right;
+    const clampedX = clampCenter(centerX, width, viewportWidth);
     sticker.placement = {
       page: null,
-      x: clampCenter(centerX, width, viewportWidth) / viewportWidth,
-      y: clampCenter(centerY + window.scrollY, height, root.scrollHeight),
+      fixed,
+      x: fixed ? clampedX - left : clampedX / viewportWidth,
+      y: fixed
+        ? clampCenter(centerY, height, root.clientHeight)
+        : clampCenter(centerY + window.scrollY, height, root.scrollHeight),
       width,
     };
   }
