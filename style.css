@@ -284,6 +284,10 @@ a:focus-visible {
   margin-inline: auto;
 }
 
+.project-next {
+  justify-self: end;
+}
+
 .project-media__cover,
 .project-gallery img,
 .project-gallery video {
