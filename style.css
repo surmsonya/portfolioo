@@ -289,7 +289,6 @@ a:focus-visible {
 }
 
 .project-media__cover,
-.project-clip,
 .project-gallery img,
 .project-gallery video {
   display: block;

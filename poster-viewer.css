@@ -1,8 +1,13 @@
 .poster-viewer {
+  position: relative;
   inline-size: 100%;
   margin-inline: auto;
   text-align: center;
   container-type: inline-size;
+}
+
+.poster-viewer[data-onboarding] {
+  padding-block-start: 3.5rem;
 }
 
 .poster-stage {
@@ -24,7 +29,10 @@
   aspect-ratio: 1273 / 1800;
 }
 
-.poster-frame { z-index: 1; }
+.poster-frame {
+  --spread-scale: 1;
+  z-index: 1;
+}
 
 .poster-stack {
   pointer-events: none;
@@ -135,10 +143,25 @@
 .poster-stage:focus-visible, .poster-target:focus-visible { outline: 1px dotted var(--link-color); }
 .poster-viewer [hidden] { display: none; }
 
-#poster-hint {
+.poster-onboarding {
+  --hint-width: min(9rem, 48cqi);
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(var(--hint-y) - .4lh);
+  inset-inline-start: min(var(--hint-x), calc(100% - var(--hint-width)));
+  inline-size: var(--hint-width);
+  translate: 0 -100%;
   font-size: .85rem;
+  line-height: 1.2;
   color: var(--link-color);
-  text-wrap: balance;
+  text-align: start;
+  pointer-events: none;
+}
+
+.poster-onboarding__arrow {
+  display: block;
+  font-size: 1.5rem;
+  line-height: 1;
 }
 
 .poster-viewer .book-viewer__controls { margin-top: 0; }

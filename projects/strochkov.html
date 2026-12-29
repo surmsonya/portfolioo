@@ -29,7 +29,7 @@
     </article>
 
     <figure class="poster-viewer" aria-label="листалка плакатов Строчкова">
-      <div class="poster-stage" data-state="closed" tabindex="0" aria-label="плакат" aria-describedby="poster-hint">
+      <div class="poster-stage" data-state="closed" tabindex="0" aria-label="плакат">
         <div class="poster-stack" aria-hidden="true" hidden><div class="poster-face poster-stack__face"></div></div>
         <div class="poster-frame">
           <div class="poster-sheet" aria-hidden="true"><div class="poster-rotor"></div></div>
@@ -37,8 +37,11 @@
         </div>
         <p class="poster-ending" lang="en" hidden>work in progress</p>
       </div>
+      <div class="poster-onboarding" hidden>
+        <p id="poster-hint"></p>
+        <span class="poster-onboarding__arrow" aria-hidden="true">↙</span>
+      </div>
       <figcaption>
-        <p id="poster-hint" aria-live="polite"></p>
         <div class="book-viewer__controls">
           <button type="button" aria-label="предыдущий плакат">←</button>
           <output aria-live="polite" aria-label="позиция в листалке"></output>

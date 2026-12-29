@@ -6,13 +6,21 @@ const sheet = viewer.querySelector(".poster-sheet");
 const rotor = viewer.querySelector(".poster-rotor");
 const target = viewer.querySelector(".poster-target");
 const ending = viewer.querySelector(".poster-ending");
-const hint = viewer.querySelector("#poster-hint");
+const onboarding = viewer.querySelector(".poster-onboarding");
+const hint = onboarding.querySelector("#poster-hint");
 const position = viewer.querySelector("output");
 const [previous, next] = viewer.querySelectorAll(".book-viewer__controls button");
 const previewButton = viewer.querySelector(".poster-preview");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 const sources = [[1, 2], [3, 4], [5, 6], [7, 8]];
+const posterActions = {
+  closed: "перевернуть плакат",
+  flipped: "раскрыть на треть",
+  spread: "раскрыть полностью",
+  open: "повернуть на 360°",
+  turned: "сложить плакат и перейти к следующему",
+};
 
 function posterSource(number, detail = false) {
   const directory = detail ? "web/detail" : "web";
@@ -82,6 +90,16 @@ function draw() {
   }
 }
 
+function positionOnboarding() {
+  if (onboarding.hidden) return;
+  const bounds = viewer.getBoundingClientRect();
+  const button = target.getBoundingClientRect();
+  // Keep the hint outside the area where the unfolded sheet can rotate.
+  const top = isUnfolded() ? stage.getBoundingClientRect().top : button.top;
+  onboarding.style.setProperty("--hint-x", `${button.left + button.width * .68 - bounds.left}px`);
+  onboarding.style.setProperty("--hint-y", `${top - bounds.top}px`);
+}
+
 function setState(value) {
   state = value;
   stage.dataset.state = value;
@@ -90,25 +108,23 @@ function setState(value) {
   ending.hidden = !atEnd;
   previewButton.hidden = atEnd;
   previewButton.disabled = state === "moving";
-  const action = {
-    closed: "перевернуть плакат",
-    flipped: "раскрыть на треть",
-    spread: "раскрыть полностью",
-    open: "повернуть на 360°",
-    turned: "сложить плакат и перейти к следующему"
-  }[state];
+  const action = posterActions[state];
   target.hidden = !action;
-  if (action) {
-    target.setAttribute("aria-label", action);
-    const instruction = `нажми, чтобы ${action}`;
-    hint.textContent = state === "open" ? `${instruction} · потяни, чтобы повернуть вручную` : instruction;
-  } else if (atEnd) {
-    hint.textContent = "";
+  if (action) target.setAttribute("aria-label", action);
+  const showOnboarding = destination === 0 && Boolean(action);
+  onboarding.hidden = !showOnboarding;
+  if (showOnboarding) {
+    hint.textContent = state === "open" ? "нажать или потянуть" : "нажать";
+    stage.setAttribute("aria-describedby", hint.id);
+    positionOnboarding();
+  } else {
+    stage.removeAttribute("aria-describedby");
   }
 }
 
 function displayPoster(index) {
   destination = index;
+  viewer.toggleAttribute("data-onboarding", index === 0);
   previous.disabled = index === 0;
   next.disabled = index === sources.length;
   const count = sources.length + 1;
@@ -298,9 +314,12 @@ viewer.addEventListener("keydown", event => {
 });
 
 displayPoster(0);
-new ResizeObserver(() => {
+const resizeObserver = new ResizeObserver(() => {
   if (!frame.offsetWidth) return;
   spreadScale = Math.min(1.7, stage.clientWidth * .95 / frame.offsetWidth);
   frame.style.setProperty("--spread-scale", spreadScale);
   draw();
-}).observe(frame);
+  positionOnboarding();
+});
+resizeObserver.observe(frame);
+resizeObserver.observe(stage);

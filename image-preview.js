@@ -152,9 +152,11 @@ const imagePreview = (() => {
     button.type = "button";
     button.className = "image-preview-trigger";
     button.setAttribute("aria-haspopup", "dialog");
-    image.before(button);
-    button.append(image);
-    button.addEventListener("click", () => open(image.src, image.alt, button));
+    const picture = image.closest("picture");
+    const media = picture ?? image;
+    media.before(button);
+    button.append(media);
+    button.addEventListener("click", () => open(picture ? image.currentSrc : image.src, image.alt, button));
   }
 
   return { open };
