@@ -625,6 +625,25 @@ a:focus-visible {
   background: #fff;
 }
 
+.book-stickers__hint {
+  position: absolute;
+  inset-block-end: 6.5%;
+  inset-inline-end: 100%;
+  inline-size: min(13rem, 100%);
+  font-size: 0.85rem;
+  line-height: 1.2;
+  color: var(--link-color);
+  text-align: end;
+  text-wrap: balance;
+  pointer-events: none;
+}
+
+.book-stickers__hint span {
+  display: block;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
 .book-sticker {
   display: block;
   position: absolute;
@@ -698,6 +717,17 @@ a:focus-visible {
 @media (max-width: 760px) {
   .project-layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .book-stickers__sheet {
+    margin-block-start: 4rem;
+    scroll-margin-block-start: calc(4rem + var(--page-block-padding) + 1lh);
+  }
+
+  .book-stickers__hint {
+    inset-block: auto calc(100% + 0.5rem);
+    inset-inline: 0 auto;
+    text-align: start;
   }
 }
 
