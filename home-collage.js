@@ -6,14 +6,23 @@
   if (!context) return;
 
   const contact = document.querySelector("[data-collage-contact]");
+  const contacts = document.querySelector(".home-contacts");
   const intro = document.querySelector(".home-intro");
   const instagramNote = document.querySelector(".home-instagram-note");
   const projects = [...document.querySelectorAll(".project-list a")];
   const arrows = [...document.querySelectorAll(".home-collage-arrow")];
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const runLength = 1350;
+  const ambientHold = 420;
+  // Half the start-to-start intervals of the large patterns in coral-pattern.js.
+  const ambientIntervals = [5640, 4860];
+  const mediaGroups = Object.values(homeCollageMedia);
+  const ambientMedia = mediaGroups.flat();
   let loading;
-  let running = false;
+  let playback;
+  let ambientTimer;
+  let ambientCycle = 0;
+  let lastAmbientSources = [];
   let detailsTimeout;
 
   function loadImages() {
@@ -46,7 +55,7 @@
     const introBox = padded(intro.getBoundingClientRect(), 8);
     const projectLines = projects.flatMap(link => [...link.getClientRects()].map(rect => padded(rect, 5)));
     const arrowBoxes = arrows.map(arrow => padded(arrow.getBoundingClientRect(), 2));
-    const obstacles = [contactBox, introBox, ...projectLines, ...arrowBoxes];
+    const obstacles = [padded(contacts.getBoundingClientRect(), 6), introBox, ...projectLines, ...arrowBoxes];
     if (getComputedStyle(instagramNote).visibility === "visible") {
       obstacles.push(padded(instagramNote.getBoundingClientRect(), 6));
     }
@@ -92,7 +101,7 @@
   }
 
   function imageOrder() {
-    return homeCollageMedia
+    return mediaGroups
       .flatMap(group => shuffled(group).map((source, index) => ({
         source,
         order: (index + Math.random()) / group.length
@@ -204,55 +213,119 @@
     });
   }
 
-  async function play() {
-    if (running) return;
-    running = true;
+  function previewCards(sources, width, height, { frames, obstacles, introBox }) {
+    const slots = positions(width, height, frames, introBox);
+    const occupied = [...obstacles];
+    return sources.map((source, index) => {
+      const box = tile(source, slots[index], width, openAreas(width, height, occupied));
+      if (box) {
+        const [left, top, w, h] = box;
+        occupied.push(padded({ left, right: left + w, top, bottom: top + h }, 6));
+      }
+      return { source, box };
+    });
+  }
+
+  function paint(image, cards, { obstacles }) {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    const pixelRatio = Math.min(devicePixelRatio, 2);
+    const pixelWidth = Math.round(width * pixelRatio);
+    const pixelHeight = Math.round(height * pixelRatio);
+    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    context.clearRect(0, 0, width, height);
+    for (const { source, box } of cards) {
+      if (box && !obstacles.some(area => overlaps(box, area))) context.drawImage(image, ...source, ...box);
+    }
+  }
+
+  function stopPlayback() {
+    cancelAnimationFrame(playback?.frame);
+    clearTimeout(playback?.timer);
+    playback = null;
+    canvas.hidden = true;
+  }
+
+  async function play(kind, sources) {
+    if (kind === "intro" && playback?.kind === kind) return;
+    stopPlayback();
+    const current = { kind, sources };
+    playback = current;
     const image = await loadImages();
+    if (playback !== current) return;
     if (!image) {
-      running = false;
+      stopPlayback();
       return;
     }
 
     canvas.hidden = false;
-    let width = canvas.clientWidth;
-    let height = canvas.clientHeight;
-    const pixelRatio = Math.min(devicePixelRatio, 2);
-    const cards = timeline(width, height, textBounds());
+    if (kind !== "intro") {
+      const selection = kind === "project" ? shuffled(sources).slice(0, 3) : sources;
+      let cards;
+      current.redraw = (reposition = false) => {
+        const bounds = textBounds();
+        if (reposition) cards = previewCards(selection, canvas.clientWidth, canvas.clientHeight, bounds);
+        paint(image, cards, bounds);
+      };
+      current.redraw(true);
+      if (kind === "ambient") current.timer = setTimeout(stopPlayback, ambientHold);
+      return;
+    }
+
+    const cards = timeline(canvas.clientWidth, canvas.clientHeight, textBounds());
     let beganAt;
 
-    function paint(now) {
+    function animate(now) {
       beganAt ??= now;
       const elapsed = now - beganAt;
       if (elapsed >= runLength) {
-        canvas.hidden = true;
-        running = false;
+        stopPlayback();
         return;
       }
 
-      width = canvas.clientWidth;
-      height = canvas.clientHeight;
-      const pixelWidth = Math.round(width * pixelRatio);
-      const pixelHeight = Math.round(height * pixelRatio);
-      if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
-      if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
-      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      context.clearRect(0, 0, width, height);
-      const { obstacles } = textBounds();
-      for (const { source, box, start, end } of cards) {
-        if (box && elapsed >= start && elapsed < end && !obstacles.some(area => overlaps(box, area))) {
-          context.drawImage(image, ...source, ...box);
-        }
-      }
-      requestAnimationFrame(paint);
+      paint(image, cards.filter(({ start, end }) => elapsed >= start && elapsed < end), textBounds());
+      current.frame = requestAnimationFrame(animate);
     }
 
-    requestAnimationFrame(paint);
+    current.frame = requestAnimationFrame(animate);
   }
 
+  function ambientTick() {
+    if (!playback && !layout.classList.contains("is-collage-hovered")) {
+      const choices = ambientMedia.filter(source => !lastAmbientSources.includes(source));
+      const count = 2 + Math.floor(Math.random() * 2);
+      lastAmbientSources = shuffled(choices).slice(0, count);
+      play("ambient", lastAmbientSources);
+    }
+    ambientTimer = setTimeout(ambientTick, ambientIntervals[ambientCycle]);
+    ambientCycle = (ambientCycle + 1) % ambientIntervals.length;
+  }
+
+  function scheduleAmbient() {
+    clearTimeout(ambientTimer);
+    if (playback?.kind === "ambient") stopPlayback();
+    if (!document.hidden && !reducedMotion.matches) {
+      ambientCycle = 0;
+      ambientTimer = setTimeout(ambientTick, 300);
+    }
+  }
+
+  for (const project of projects) {
+    const sources = homeCollageMedia[project.getAttribute("href")];
+    if (!sources?.length) continue;
+    project.addEventListener("pointerenter", event => {
+      if (event.pointerType === "mouse") play("project", sources);
+    });
+    project.addEventListener("pointerleave", event => {
+      if (event.pointerType === "mouse" && playback?.sources === sources) stopPlayback();
+    });
+  }
   trigger.addEventListener("pointerenter", event => {
     if (event.pointerType !== "mouse") return;
     layout.classList.add("is-collage-hovered");
-    play();
+    play("intro");
   });
   trigger.addEventListener("pointerleave", event => {
     if (event.pointerType === "mouse") layout.classList.remove("is-collage-hovered");
@@ -261,7 +334,12 @@
     layout.classList.add("is-collage-activated");
     clearTimeout(detailsTimeout);
     detailsTimeout = setTimeout(() => layout.classList.remove("is-collage-activated"), runLength);
-    play();
+    play("intro");
   });
+  window.addEventListener("resize", () => playback?.redraw?.(true));
+  window.addEventListener("scroll", () => playback?.redraw?.(), { passive: true });
+  document.addEventListener("visibilitychange", scheduleAmbient);
+  reducedMotion.addEventListener("change", scheduleAmbient);
   loadImages();
+  scheduleAmbient();
 })();

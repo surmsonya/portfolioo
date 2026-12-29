@@ -1,20 +1,20 @@
-// Image rectangles in assets/home-collage.webp, in project order.
-const homeCollageMedia = [
-  [ // grandfather
+// Image rectangles in assets/home-collage.webp, keyed by project link.
+const homeCollageMedia = {
+  "projects/grandfather.html": [
     [2, 2, 252, 182], // записки о дедушке/photos/book-cover.jpeg
     [258, 2, 252, 189], // записки о дедушке/photos/spread-1213.webp
     [514, 2, 252, 189], // записки о дедушке/photos/spread-1211.webp
     [770, 2, 252, 189], // записки о дедушке/photos/spread-1210.webp
     [1026, 2, 178, 252], // записки о дедушке/036.webp
   ],
-  [ // mulliner
+  "projects/mulliner.html": [
     [1282, 2, 252, 144], // муллинеровский взбодритель/behance-003.gif
     [1538, 2, 252, 158], // муллинеровский взбодритель/behance-006.webp
     [1794, 2, 252, 144], // муллинеровский взбодритель/behance-010.gif
     [2050, 2, 252, 143], // муллинеровский взбодритель/behance-011.webp
     [2306, 2, 252, 158], // муллинеровский взбодритель/behance-012.webp
   ],
-  [ // proteins
+  "projects/proteins.html": [
     [2562, 2, 252, 180], // магия белков/behance-001.webp
     [2818, 2, 185, 252], // магия белков/stickers/protein-cluster.webp
     [2, 258, 187, 252], // магия белков/stickers/green-micrograph.webp
@@ -53,7 +53,7 @@ const homeCollageMedia = [
     [2306, 770, 194, 252], // магия белков/001.webp
     [2562, 770, 194, 252], // магия белков/062.webp
   ],
-  [ // corals
+  "projects/corals.html": [
     [2818, 770, 252, 206], // кораллы/photos/cover.webp
     [2, 1026, 252, 189], // кораллы/photos/contents.webp
     [258, 1026, 252, 189], // кораллы/photos/prologue.webp
@@ -65,8 +65,8 @@ const homeCollageMedia = [
     [1794, 1026, 165, 252], // кораллы/023.webp
     [2050, 1026, 165, 252], // кораллы/036.webp
   ],
-  [ // strochkov
+  "projects/strochkov.html": [
     [2306, 1026, 178, 252], // строчков/web/004.webp
     [2562, 1026, 178, 252], // строчков/web/008.webp
   ],
-];
+};
