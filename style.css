@@ -258,16 +258,19 @@ a:focus-visible {
   text-underline-offset: 0.16em;
 }
 
-.coral-pattern[hidden] {
-  display: none;
-}
-
-.coral-pattern:not([hidden]) {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
+.coral-pattern-layer {
+  position: fixed;
+  inset: 0;
   overflow: hidden;
   pointer-events: none;
+}
+
+.coral-pattern {
+  position: absolute;
+  inset: auto auto 0 0;
+  inline-size: var(--coral-width);
+  block-size: max(0px, calc(100% - var(--coral-top)));
+  overflow: visible;
 }
 
 .project-media,
@@ -647,8 +650,10 @@ a:focus-visible {
   pointer-events: auto;
 }
 
-.book-stickers__site .book-sticker--fixed {
+.book-stickers__site--fixed {
   position: fixed;
+  inset: 0;
+  height: auto;
 }
 
 .book-sticker--dragging {
@@ -683,20 +688,6 @@ a:focus-visible {
     inset-block-start: var(--description-top);
     max-block-size: calc(100dvh - var(--description-top) - var(--page-block-padding));
     overflow-y: auto;
-  }
-
-  .project-layout > .description:has(> .coral-pattern:not([hidden])) {
-    display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr);
-    inline-size: calc(100% + var(--inset));
-    max-inline-size: none;
-    block-size: calc(100dvh - var(--description-top));
-    max-block-size: none;
-    margin-inline-start: calc(-1 * var(--inset));
-  }
-
-  .description:has(> .coral-pattern:not([hidden])) > :is(header, p) {
-    margin-inline-start: var(--inset);
   }
 }
 

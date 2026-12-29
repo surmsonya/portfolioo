@@ -2,6 +2,7 @@ function createBookStickers(book, leaf) {
   const toggle = book.querySelector(".book-stickers__toggle");
   const sheet = document.getElementById(toggle.getAttribute("aria-controls"));
   const description = book.closest(".project-layout").querySelector(".description");
+  const media = book.closest(".project-media");
   const hasSideDescription = matchMedia("(width > 760px)");
   const stickers = new Map([...sheet.querySelectorAll(".book-sticker")].map(image => [
     image, { image, home: image.style.cssText, placement: null },
@@ -10,7 +11,9 @@ function createBookStickers(book, leaf) {
   const siteLayer = document.createElement("div");
   siteLayer.className = "book-stickers__site";
   siteLayer.hidden = true;
-  document.body.append(siteLayer);
+  const fixedLayer = siteLayer.cloneNode();
+  fixedLayer.classList.add("book-stickers__site--fixed");
+  document.body.append(siteLayer, fixedLayer);
   toggle.hidden = false;
 
   const root = document.documentElement;
@@ -32,16 +35,16 @@ function createBookStickers(book, leaf) {
     const { image, home, placement } = sticker;
     if (drag?.sticker === sticker) return;
     image.classList.remove("book-sticker--dragging");
-    image.classList.toggle("book-sticker--fixed", placement?.fixed === true);
 
     if (!placement) {
       image.style.cssText = home;
       if (image.parentNode !== sheet) sheet.append(image);
     } else if (placement.page === null) {
       const { x, y, width, fixed } = placement;
-      const left = fixed ? `calc(var(--inset) + ${x}px)` : `${x * 100}%`;
+      const layer = fixed ? fixedLayer : siteLayer;
+      const left = fixed ? `${x}px` : `${x * 100}%`;
       positionSticker(image, left, `${y}px`, `${width}px`);
-      if (image.parentNode !== siteLayer) siteLayer.append(image);
+      if (image.parentNode !== layer) layer.append(image);
     } else {
       const slot = visible ? pageSlots.get(placement.page) : null;
       if (!slot) {
@@ -85,7 +88,7 @@ function createBookStickers(book, leaf) {
 
   function setVisible(open) {
     visible = open;
-    sheet.hidden = siteLayer.hidden = !open;
+    sheet.hidden = siteLayer.hidden = fixedLayer.hidden = !open;
     book.classList.toggle("has-visible-stickers", open);
     toggle.setAttribute("aria-expanded", String(open));
     toggle.textContent = open ? "спрятать наклейки" : "достать наклейки";
@@ -129,13 +132,13 @@ function createBookStickers(book, leaf) {
     }
 
     const viewportWidth = root.clientWidth;
-    const { left, right } = description.getBoundingClientRect();
-    const fixed = hasSideDescription.matches && x <= right;
+    const fixed = description.contains(target)
+      || (hasSideDescription.matches && x < media.getBoundingClientRect().left);
     const clampedX = clampCenter(centerX, width, viewportWidth);
     sticker.placement = {
       page: null,
       fixed,
-      x: fixed ? clampedX - left : clampedX / viewportWidth,
+      x: fixed ? clampedX : clampedX / viewportWidth,
       y: fixed
         ? clampCenter(centerY, height, root.clientHeight)
         : clampCenter(centerY + window.scrollY, height, root.scrollHeight),

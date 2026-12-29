@@ -1,5 +1,7 @@
 (() => {
-  const svg = document.querySelector(".coral-pattern");
+  const layer = document.querySelector(".coral-pattern-layer");
+  const svg = layer.querySelector(".coral-pattern");
+  const description = document.querySelector(".project-layout > .description");
   const svgNamespace = svg.namespaceURI;
   const canAnimate = matchMedia("(width > 760px) and (height >= 480px) and (prefers-reduced-motion: no-preference)");
 
@@ -125,12 +127,20 @@
     addDot();
   }
 
+  function sizePattern() {
+    const { right, bottom } = description.getBoundingClientRect();
+    layer.style.setProperty("--coral-width", `${right}px`);
+    layer.style.setProperty("--coral-top", `${bottom}px`);
+  }
+
   function updateAnimation() {
+    const enabled = canAnimate.matches;
+    layer.hidden = !enabled;
+    if (enabled) sizePattern();
     svg.replaceChildren();
-    svg.toggleAttribute("hidden", !canAnimate.matches);
     for (const stream of streams) {
       clearTimeout(stream.timer);
-      if (canAnimate.matches && !document.hidden) {
+      if (enabled && !document.hidden) {
         stream.timer = setTimeout(drawPattern, stream.start, stream);
       }
     }
@@ -138,5 +148,7 @@
 
   canAnimate.addEventListener("change", updateAnimation);
   document.addEventListener("visibilitychange", updateAnimation);
+  window.addEventListener("resize", sizePattern);
+  new ResizeObserver(sizePattern).observe(description);
   updateAnimation();
 })();
